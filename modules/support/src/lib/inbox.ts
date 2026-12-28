@@ -6,7 +6,7 @@ import { draftProblems, orderFacts, orderNumbers, skipReason, type OrderFact } f
 import type { ReplyBatch } from "./schema.ts";
 
 export const DRAFT_JOB = "support.draft-replies";
-const AGENT = "community";
+const AGENT = "store_manager";
 const BATCH = 10;
 
 type TicketRow = {

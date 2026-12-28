@@ -37,6 +37,7 @@ Install it from Claude Code:
 | `attention:community` | Conversations. Use to triage DMs and comments (hot, warm, cold), draft replies in the owner's voice, manage keyword-to-DM automations and l… |
 | `attention:copywriter` | Words. Use to write or revise video scripts, hooks, per-platform captions, carousel copy, text posts and lead-magnet guides in the owner's … |
 | `attention:publisher` | Distribution. Use to schedule approved content, cross-post or backfill to other platforms, build tracked links and run a dry run of the wee… |
+| `attention:store-manager` | Stores and customers. Use for questions about the owner's online store (orders, sales, late shipments, $0 prices, low stock) and their cust… |
 | `attention:strategist` | Planning. Use to decide what to make and when, build the daily "Film today" brief or a batch-day plan, balance lanes and the funnel mix, an… |
 
 ## Skills

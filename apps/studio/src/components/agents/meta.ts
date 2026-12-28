@@ -16,7 +16,7 @@ export type AgentInfo = {
   studioLink?: { href: string; label: string };
 };
 
-export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst"];
+export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager"];
 
 export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
   chief_of_staff: {
@@ -85,6 +85,18 @@ export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
       { id: "research.competitor-scan", label: "Scan competitors", description: "Today's rotation of tracked creators, scored against their normal.", ai: false },
       { id: "research.trend-radar", label: "Check trends", description: "Which stories are moving fast enough to film today.", ai: false },
       { id: "learn.weekly-briefing", label: "Send the weekly briefing", description: "Your numbers for the week, best and weakest posts.", ai: false },
+    ],
+  },
+  store_manager: {
+    key: "store_manager",
+    name: "Store Manager",
+    monogram: "Sm",
+    role: "Watches your stores and answers customers",
+    about: "Checks your online store every evening for orders, sales, late shipments, $0 prices and low stock, and drafts replies to customer emails for you to send. It never changes the store or sends an email.",
+    owns: ["Evening store check", "Customer email drafts", "Order lookups"],
+    jobs: [
+      { id: "stores.daily-check", label: "Check the store now", description: "Orders, sales, late shipments, $0 prices and low stock.", ai: false },
+      { id: "support.check-inbox", label: "Check customer email now", description: "Reads new customer emails and drafts replies in your inbox.", ai: false },
     ],
   },
 };

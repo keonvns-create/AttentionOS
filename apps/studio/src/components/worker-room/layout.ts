@@ -89,6 +89,13 @@ export const ROWS: Record<TeamId, Row> = {
     label: { x: 7.25, y: 22.0, along: "y" },
     link: [[CORE.x - 1.3, CORE.y], [7.7, CORE.y]],
   },
+  stores: {
+    orient: "y",
+    at: [[5.7, 32.0], [5.7, 28.9], [5.7, 25.8]],
+    pad: rect(3.1, 24.0, 7.6, 33.4),
+    label: { x: 7.25, y: 33.0, along: "y" },
+    link: [[CORE.x - 1, CORE.y + 1], [10.5, 23.5], [10.5, 28.9], [7.7, 28.9]],
+  },
 };
 
 export const CHIEF_LINK: readonly (readonly [number, number])[] = [[CORE.x - 1, CORE.y - 1], [CHIEF.dais[1] + 0.1, CHIEF.dais[1] + 0.1]];
@@ -176,5 +183,6 @@ export const FRAMES: Record<StopId, Rect> = {
   editing: rowRect("editing"),
   publishing: rowRect("publishing"),
   inbox: rowRect("inbox", [iso(0, 11.5, PHONE.z0 + 3)]),
+  stores: rowRect("stores"),
   feed: bounds([iso(0, phoneStart(0) - 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, PHONE.z0 - 0.5), iso(0, phoneStart(0) - 0.4, PHONE.z0 - 0.5)], 8),
 };

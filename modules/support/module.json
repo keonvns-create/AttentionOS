@@ -2,7 +2,7 @@
   "id": "support",
   "name": "Customer service",
   "description": "The customer service desk: reads the inbox your customers write to, looks up their order, and saves a reply draft in that inbox for you to check and send. It never sends.",
-  "agent": "community",
+  "agent": "store_manager",
   "tier": "opt-in",
   "level": 1,
   "dependsOn": [],

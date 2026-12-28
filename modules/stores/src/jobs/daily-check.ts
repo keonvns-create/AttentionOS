@@ -7,7 +7,7 @@ import { storesSettings } from "../settings.ts";
 export const dailyCheckJob = defineNativeJob({
   id: "stores.daily-check",
   kind: "native",
-  agent: "chief_of_staff",
+  agent: "store_manager",
   description: "Checks your online store: today's and this week's orders and sales, late shipments, free-item orders and low stock.",
   input: z.object({ notify: z.boolean().optional() }),
   timeoutMs: 120_000,

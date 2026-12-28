@@ -10,7 +10,7 @@ back any draft with a link that isn't your own site.
 
 | | |
 |---|---|
-| Agent | Community (`Co`) |
+| Agent | Store Manager (`Sm`) |
 | Tier | Opt-in |
 | Setup level | [Level 1](../setup/level-1.md) |
 | Needs | The customer inbox over IMAP (`providers.mailbox: "imap"`); your store (`providers.commerce`) to look up orders |
@@ -38,4 +38,4 @@ back any draft with a link that isn't your own site.
 | `maxPerCheck` | `20` | Most emails drafted per check |
 | `notify` | `true` | Ping your chat when drafts are waiting |
 
-Ask the Community agent "any customer emails?": it answers from `support_list_emails`.
+Ask the Store Manager "any customer emails?": it answers from `support_list_emails`.

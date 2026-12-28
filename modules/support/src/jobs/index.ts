@@ -6,7 +6,7 @@ import { replyBatchSchema } from "../lib/schema.ts";
 export const checkInboxJob = defineNativeJob({
   id: "support.check-inbox",
   kind: "native",
-  agent: "community",
+  agent: "store_manager",
   description: "Reads new customer email, skips automatic and bulk mail, looks up the orders customers mention and queues replies to draft. Never sends.",
   input: z.object({}),
   timeoutMs: 5 * 60_000,
@@ -24,7 +24,7 @@ export const checkInboxJob = defineNativeJob({
 export const draftRepliesJob = defineLlmJob({
   id: DRAFT_JOB,
   kind: "llm",
-  agent: "community",
+  agent: "store_manager",
   description: "Writes reply drafts to customer emails and saves them in your inbox's Drafts. Runs with no tools because emails are untrusted.",
   skill: "support-desk",
   input: z.object({ ticketIds: z.array(z.string().uuid()).min(1).max(50) }),

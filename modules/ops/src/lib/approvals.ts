@@ -38,6 +38,7 @@ export const AGENT_NAMES: Record<AgentKey, string> = {
   publisher: "Publisher",
   community: "Community",
   chief_of_staff: "Chief of Staff",
+  store_manager: "Store Manager",
 };
 
 export function agentName(agent: string): string {

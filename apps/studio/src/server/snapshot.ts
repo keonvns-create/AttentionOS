@@ -11,6 +11,7 @@ const NAMES: Record<AgentKey, string> = {
   publisher: "Publisher",
   community: "Community",
   analyst: "Analyst",
+  store_manager: "Store Manager",
 };
 
 type EventRow = { id: string | number; ts: Date; agent: string; run_id: string | null; kind: LiveEvent["kind"]; message: string; data: unknown };

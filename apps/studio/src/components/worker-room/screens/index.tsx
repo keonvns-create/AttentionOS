@@ -9,6 +9,7 @@ import { FilmList, IdeaPicker, LaneBalance } from "./planning";
 import { CrossPoster, Scheduler, Thumbnails } from "./publishing";
 import { CompetitorWatch, TranscriptReader, TrendScout } from "./research";
 import { HookWriter, ScriptWriter, VoiceCheck } from "./scripting";
+import { CustomerService, OrderLookup, StoreCheck } from "./stores";
 
 export const SCENES: Record<RobotId, ComponentType<SceneProps>> = {
   trend: TrendScout,
@@ -29,4 +30,7 @@ export const SCENES: Record<RobotId, ComponentType<SceneProps>> = {
   comments: CommentReplies,
   dm: DmCloser,
   leads: LeadLogger,
+  storecheck: StoreCheck,
+  custmail: CustomerService,
+  orders: OrderLookup,
 };

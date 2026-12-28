@@ -9,7 +9,7 @@ you what and where.
 
 | | |
 |---|---|
-| Agent | Chief of Staff (`Cs`) |
+| Agent | Store Manager (`Sm`) |
 | Tier | Opt-in |
 | Setup level | [Level 1](../setup/level-1.md) |
 | Needs | A store: Shopify today (`providers.commerce: "shopify"`) |

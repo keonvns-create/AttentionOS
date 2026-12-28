@@ -1,6 +1,6 @@
 ---
 name: stores-desk
-description: Answer the owner's questions about their online store (orders, sales, late shipments, prices at $0, low stock) from the Stores desk. Use when the owner asks "how's the store", "any orders", "what needs shipping" or for /attention:stores.
+description: Answer the owner's questions about their online store (orders, sales, late shipments, prices at $0, low stock) from the Stores desk. Use when the owner asks "how's the store", "any orders", "what needs shipping" or for /attention:stores. The Store Manager runs this desk.
 ---
 
 # Stores desk
