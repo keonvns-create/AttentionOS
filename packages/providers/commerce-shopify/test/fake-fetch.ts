@@ -19,7 +19,7 @@ export function fakeFetch(routes: Route[]) {
     const method = (init.method ?? "GET").toUpperCase();
     const headers = Object.fromEntries(Object.entries((init.headers ?? {}) as Record<string, string>).map(([k, v]) => [k.toLowerCase(), v]));
     const rawBody = typeof init.body === "string" ? init.body : undefined;
-    const call: Call = { method, url: input, path: url.pathname, headers, ...(rawBody ? { rawBody, body: JSON.parse(rawBody) as unknown } : {}) };
+    const call: Call = { method, url: input, path: url.pathname, headers, ...(rawBody ? { rawBody, body: parseBody(rawBody) } : {}) };
     calls.push(call);
     const route = routes.find((r) => r.method === method && (typeof r.match === "string" ? url.pathname.endsWith(r.match) : r.match.test(url.pathname + url.search)));
     if (!route) return new Response(JSON.stringify({ error: `no fixture for ${method} ${url.pathname}` }), { status: 599 });
@@ -41,3 +41,12 @@ export const noSleep = () => {
   const sleeps: number[] = [];
   return { sleeps, sleep: async (ms: number) => { sleeps.push(ms); } };
 };
+
+/** JSON bodies are parsed; form bodies stay as text. */
+function parseBody(raw: string): unknown {
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    return raw;
+  }
+}

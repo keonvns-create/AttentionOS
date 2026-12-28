@@ -91,3 +91,33 @@ describe("shopify commerce", () => {
     await expect(provider!.storeInfo()).rejects.toMatchObject({ code: "auth" });
   });
 });
+
+describe("shopify dev dashboard app", () => {
+  const grantSecrets = { SHOPIFY_STORE_DOMAIN: "examplebrand-demo.myshopify.com", SHOPIFY_CLIENT_ID: "client-demo", SHOPIFY_CLIENT_SECRET: "secret-demo" };
+  const shopBody = { body: { data: { shop: { name: "Examplebrand Studio", myshopifyDomain: "examplebrand-demo.myshopify.com", currencyCode: "USD" } } } };
+
+  it("gets a token with the client credentials grant and reuses it", async () => {
+    let t = 1_000_000;
+    const ff = fakeFetch([
+      { method: "POST", match: "/admin/oauth/access_token", respond: { body: { access_token: "tok_1", scope: "read_orders", expires_in: 86399 } } },
+      { method: "POST", match: GQL, respond: shopBody },
+    ]);
+    const provider = create({ secret: (n) => (grantSecrets as Record<string, string>)[n], config: parseConfig({ providers: { commerce: "shopify" } }), log: silentLogger, fetch: ff.fetch, sleep: noSleep().sleep, now: () => t });
+    await provider!.storeInfo();
+    await provider!.storeInfo();
+    const grants = ff.calls.filter((c) => c.url.includes("/admin/oauth/access_token"));
+    expect(grants).toHaveLength(1);
+    expect(String(grants[0]!.body)).toContain("grant_type=client_credentials");
+    expect(ff.calls.filter((c) => c.url.includes("graphql.json")).every((c) => c.headers["x-shopify-access-token"] === "tok_1")).toBe(true);
+    t += 86_400_000;
+    await provider!.storeInfo();
+    expect(ff.calls.filter((c) => c.url.includes("/admin/oauth/access_token"))).toHaveLength(2);
+  });
+
+  it("says what's missing without the client secret", async () => {
+    const provider = create({ secret: (n) => ({ SHOPIFY_STORE_DOMAIN: "examplebrand-demo.myshopify.com", SHOPIFY_CLIENT_ID: "client-demo" } as Record<string, string>)[n], config: parseConfig({ providers: { commerce: "shopify" } }), log: silentLogger });
+    const h = await provider!.health();
+    expect(h.ok).toBe(false);
+    expect(h.fix).toContain("SHOPIFY_CLIENT_SECRET");
+  });
+});

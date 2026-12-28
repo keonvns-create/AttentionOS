@@ -478,7 +478,9 @@ export const KNOWN_KEYS: KeyInfo[] = [
   { name: "OPENAI_API_KEY", label: "OpenAI", purpose: "Only for cloud speech-to-text or generated images.", where: "platform.openai.com → API keys", editable: true },
   { name: "CRM_WEBHOOK_URL", label: "CRM webhook", purpose: "Where new leads are sent.", where: "Your CRM, Zapier, Make or n8n", editable: true },
   { name: "SHOPIFY_STORE_DOMAIN", label: "Shopify store address", purpose: "Which store the Stores desk reads (your <name>.myshopify.com address).", where: "Shopify admin → Settings → Domains", editable: true },
-  { name: "SHOPIFY_ADMIN_TOKEN", label: "Shopify access token", purpose: "Lets the Stores desk read orders and products. Read only.", where: "Shopify admin → Settings → Apps and sales channels → Develop apps → your app → API credentials", editable: true },
+  { name: "SHOPIFY_CLIENT_ID", label: "Shopify client ID", purpose: "Lets the Stores desk read orders and products. Read only.", where: "Shopify admin → Settings → Apps → Develop apps → Build apps in Dev Dashboard → your app → Settings", editable: true },
+  { name: "SHOPIFY_CLIENT_SECRET", label: "Shopify client secret", purpose: "Goes with the client ID.", where: "Same page as the client ID, in the Dev Dashboard", editable: true },
+  { name: "SHOPIFY_ADMIN_TOKEN", label: "Shopify access token (older apps)", purpose: "Only if you made a custom app in Shopify admin before 2026. Use the client ID and secret otherwise.", where: "Shopify admin → Settings → Apps → Develop apps → your app → API credentials", editable: true },
   { name: "MAILBOX_ADDRESS", label: "Customer email address", purpose: "The inbox customers write to. The customer service desk reads it and saves reply drafts there; it never sends.", where: "The email address your store shows buyers", editable: true },
   { name: "MAILBOX_APP_PASSWORD", label: "Customer email app password", purpose: "Lets the customer service desk read that inbox and save drafts. Use an app password, not your normal one.", where: "Gmail: myaccount.google.com → Security → 2-Step Verification → App passwords", editable: true },
   { name: "MAILBOX_IMAP_HOST", label: "Customer email server", purpose: "Only if it isn't Gmail (default imap.gmail.com).", where: "Your email provider's IMAP settings", editable: true },
@@ -619,7 +621,7 @@ export const PROVIDER_KEYS: Record<string, Record<string, string[]>> = {
   notifier: { telegram: ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"], discord: ["DISCORD_BOT_TOKEN", "DISCORD_CHANNEL_ID"], email: [], console: [] },
   crm: { lite: [], webhook: ["CRM_WEBHOOK_URL"], sheets: [], gohighlevel: [], hubspot: [] },
   storage: { local: [], supabase: [], s3: [] },
-  commerce: { none: [], shopify: ["SHOPIFY_STORE_DOMAIN", "SHOPIFY_ADMIN_TOKEN"] },
+  commerce: { none: [], shopify: ["SHOPIFY_STORE_DOMAIN", "SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"] },
   mailbox: { none: [], imap: ["MAILBOX_ADDRESS", "MAILBOX_APP_PASSWORD"] },
 };
 

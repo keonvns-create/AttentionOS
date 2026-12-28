@@ -8,7 +8,5 @@ Set `providers.commerce: "shopify"` in `config/attentionos.config.ts` and add to
 | Variable | What it is |
 |---|---|
 | `SHOPIFY_STORE_DOMAIN` | Your `<name>.myshopify.com` address |
-| `SHOPIFY_ADMIN_TOKEN` | Admin API access token of a custom app with `read_orders`, `read_products` and `read_inventory` |
-
-To get the token: Shopify admin → Settings → Apps and sales channels → Develop apps → Create an app →
-Configure Admin API scopes (the three read scopes above) → Install app → reveal the Admin API access token once.
+| `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | A Dev Dashboard app installed on the store with `read_orders`, `read_products` and `read_inventory`; exchanged for a 24-hour token with the client credentials grant |
+| `SHOPIFY_ADMIN_TOKEN` | Instead of the two above: an Admin API access token from a custom app made in Shopify admin before 2026 |

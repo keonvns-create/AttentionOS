@@ -17,11 +17,12 @@ you what and where.
 
 ## Turn it on
 
-1. In Shopify admin: **Settings → Apps and sales channels → Develop apps → Create an app**. Under
-   **Configure Admin API scopes** tick `read_orders`, `read_products` and `read_inventory` (nothing else), then
-   **Install app** and reveal the **Admin API access token** once.
-2. In Studio → **Settings → Connections**, fill in **Shopify store address** (`<name>.myshopify.com`) and
-   **Shopify access token**. Or add `SHOPIFY_STORE_DOMAIN` and `SHOPIFY_ADMIN_TOKEN` to `.env`.
+1. In Shopify admin: **Settings → Apps → Develop apps → Build apps in Dev Dashboard → Create app**. Give it the
+   scopes `read_orders`, `read_products` and `read_inventory` (nothing else), release the version, then
+   **Install app** on your store. On the app's **Settings** page, copy the **Client ID** and **Client secret**.
+   (An app made in Shopify admin before 2026 can use its Admin API access token instead.)
+2. In Studio → **Settings → Connections**, fill in **Shopify store address** (`<name>.myshopify.com`),
+   **Shopify client ID** and **Shopify client secret**.
 3. In `config/attentionos.config.ts` set `providers.commerce: "shopify"` and turn the module on:
    `modules: { stores: { enabled: true } }`. Studio's **Modules** page can switch it on too.
 4. Run `attentionos doctor`: the Shopify line should say "Connected to" your store.

@@ -13,13 +13,16 @@ import { HttpClient, type FetchLike } from "@attentionos/provider-shared";
 /**
  * Shopify, read only. The Stores desk looks at the store; it never changes it.
  *
- * Auth: a custom app's Admin API access token (Shopify admin → Settings → Apps and sales channels → Develop apps),
- * with the read scopes `read_orders`, `read_products` and `read_inventory`. Secrets live in the workspace `.env`:
- * `SHOPIFY_STORE_DOMAIN` (the `<name>.myshopify.com` address) and `SHOPIFY_ADMIN_TOKEN`.
+ * Auth, either:
+ * - a Dev Dashboard app (stores since 2026): `SHOPIFY_CLIENT_ID` and `SHOPIFY_CLIENT_SECRET`, exchanged for a
+ *   24-hour token with the client credentials grant (the app and store must be in the same organization), or
+ * - an older admin-created custom app's `SHOPIFY_ADMIN_TOKEN`.
+ * Read scopes only: `read_orders`, `read_products`, `read_inventory`. `SHOPIFY_STORE_DOMAIN` is the
+ * `<name>.myshopify.com` address.
  */
 
 export const SHOPIFY_API_VERSION = "2026-10";
-export const SHOPIFY_SECRETS = { domain: "SHOPIFY_STORE_DOMAIN", token: "SHOPIFY_ADMIN_TOKEN" } as const;
+export const SHOPIFY_SECRETS = { domain: "SHOPIFY_STORE_DOMAIN", token: "SHOPIFY_ADMIN_TOKEN", clientId: "SHOPIFY_CLIENT_ID", clientSecret: "SHOPIFY_CLIENT_SECRET" } as const;
 
 export type ShopifyCreateOptions = {
   secret(name: string): string | undefined;
@@ -28,6 +31,7 @@ export type ShopifyCreateOptions = {
   /** Injectable for tests. */
   fetch?: FetchLike;
   sleep?: (ms: number) => Promise<void>;
+  now?: () => number;
 };
 
 const PROVIDER = "commerce-shopify";
@@ -98,32 +102,60 @@ export function normalizeDomain(raw: string | undefined): string | undefined {
 
 export function createShopifyCommerce(opts: ShopifyCreateOptions): Commerce {
   const domain = normalizeDomain(opts.secret(SHOPIFY_SECRETS.domain));
-  const token = opts.secret(SHOPIFY_SECRETS.token);
+  const staticToken = opts.secret(SHOPIFY_SECRETS.token)?.trim();
+  const clientId = opts.secret(SHOPIFY_SECRETS.clientId)?.trim();
+  const clientSecret = opts.secret(SHOPIFY_SECRETS.clientSecret)?.trim();
+  const useGrant = !staticToken && !!clientId && !!clientSecret;
+  const now = opts.now ?? (() => Date.now());
+  let granted: { token: string; until: number } | null = null;
+  const describeError = (status: number) => ({
+    message: status === 401 || status === 403
+      ? "Shopify refused the store's credentials. Check the client ID and secret (or access token), and that the app is installed with read scopes."
+      : `Shopify returned HTTP ${status}`,
+  });
+  const auth = new HttpClient({
+    provider: PROVIDER,
+    baseUrl: `https://${domain ?? "invalid.myshopify.com"}`,
+    headers: () => ({}), log: opts.log, fetch: opts.fetch, sleep: opts.sleep, maxRetries: 2, describeError,
+  });
+  let token = staticToken ?? "";
   const http = new HttpClient({
     provider: PROVIDER,
     baseUrl: `https://${domain ?? "invalid.myshopify.com"}`,
-    headers: () => ({ "x-shopify-access-token": token ?? "", "content-type": "application/json" }),
+    headers: () => ({ "x-shopify-access-token": token, "content-type": "application/json" }),
     log: opts.log,
     fetch: opts.fetch,
     sleep: opts.sleep,
     maxRetries: 4,
     minSpacingMs: 250,
-    describeError: (status) => ({
-      message: status === 401 || status === 403
-        ? "Shopify refused the access token. Check SHOPIFY_ADMIN_TOKEN and the app's read scopes."
-        : `Shopify returned HTTP ${status}`,
-    }),
+    describeError,
   });
 
   function requireSetup(): void {
     if (!domain) throw new ProviderError(PROVIDER, "auth", `Set ${SHOPIFY_SECRETS.domain} to your <name>.myshopify.com address.`);
-    if (!token) throw new ProviderError(PROVIDER, "auth", `Set ${SHOPIFY_SECRETS.token} to your Shopify app's Admin API access token.`);
+    if (!staticToken && !useGrant) throw new ProviderError(PROVIDER, "auth", `Set ${SHOPIFY_SECRETS.clientId} and ${SHOPIFY_SECRETS.clientSecret} from your Shopify Dev Dashboard app.`);
+  }
+
+  /** Dev Dashboard apps: a fresh 24-hour token from the client credentials grant, kept until an hour before it ends. */
+  async function ensureToken(): Promise<void> {
+    if (!useGrant) return;
+    if (granted && granted.until > now()) {
+      token = granted.token;
+      return;
+    }
+    const body = new URLSearchParams({ grant_type: "client_credentials", client_id: clientId!, client_secret: clientSecret! }).toString();
+    const raw = await auth.request("POST", "/admin/oauth/access_token", { rawBody: body, headers: { "content-type": "application/x-www-form-urlencoded" } });
+    const parsed = z.looseObject({ access_token: z.string().min(1), expires_in: z.number().optional() }).safeParse(raw);
+    if (!parsed.success) throw new ProviderError(PROVIDER, "auth", "Shopify didn't return a store token. Check the app is installed on this store.");
+    granted = { token: parsed.data.access_token, until: now() + Math.max(60, (parsed.data.expires_in ?? 86_399) - 3600) * 1000 };
+    token = granted.token;
   }
 
   /** Every call is a GraphQL query. Mutations are refused here, before anything leaves the machine. */
   async function query<S extends z.ZodType>(doc: string, variables: Record<string, unknown>, schema: S): Promise<z.output<S>> {
     requireSetup();
     if (/^\s*mutation\b/i.test(doc)) throw new ProviderError(PROVIDER, "invalid_request", "The Stores desk is read only.");
+    await ensureToken();
     const body = await http.request("POST", `/admin/api/${SHOPIFY_API_VERSION}/graphql.json`, { body: { query: doc, variables } });
     const parsed = z.looseObject({ data: z.unknown().optional(), errors: z.array(gqlError).optional() }).parse(body);
     if (parsed.errors?.length) {
@@ -141,7 +173,7 @@ export function createShopifyCommerce(opts: ShopifyCreateOptions): Commerce {
 
     async health(): Promise<ProviderHealth> {
       if (!domain) return { ok: false, detail: "No store address", fix: `Add ${SHOPIFY_SECRETS.domain}=<name>.myshopify.com to .env` };
-      if (!token) return { ok: false, detail: "No access token", fix: `Add ${SHOPIFY_SECRETS.token} to .env (Shopify admin → Develop apps → your app → API credentials)` };
+      if (!staticToken && !useGrant) return { ok: false, detail: "No store credentials", fix: `Add ${SHOPIFY_SECRETS.clientId} and ${SHOPIFY_SECRETS.clientSecret} from your Shopify Dev Dashboard app (Settings in Studio → Connections)` };
       try {
         const { shop } = await query(SHOP_QUERY, {}, shopData);
         return { ok: true, detail: `Connected to ${shop.name}` };

@@ -63,7 +63,7 @@ Keys live only in your workspace's `.env`, which is never committed. They're nev
 | `SHEETS_WEBHOOK_URL`, `SHEETS_WEBHOOK_SECRET` | CRM: Google Sheets |
 | `GHL_PRIVATE_TOKEN`, `GHL_LOCATION_ID` | CRM: GoHighLevel |
 | `HUBSPOT_ACCESS_TOKEN` | CRM: HubSpot |
-| `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_ADMIN_TOKEN` | Your online store: Shopify (read only, for the Stores desk) |
+| `SHOPIFY_STORE_DOMAIN`, `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` (or an older app's `SHOPIFY_ADMIN_TOKEN`) | Your online store: Shopify (read only, for the Stores desk) |
 | `MAILBOX_ADDRESS`, `MAILBOX_APP_PASSWORD`, `MAILBOX_IMAP_HOST` | Customer email inbox over IMAP (reads and saves drafts, never sends; customer service desk) |
 | `OPENAI_API_KEY`, `VOYAGE_API_KEY` | Optional: knowledge embeddings other than local |
 | `ATTENTIONOS_WEBHOOK_SECRET` | Optional: webhooks from services without their own signature check |
