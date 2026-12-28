@@ -358,6 +358,46 @@ export interface Storage extends ProviderBase {
   url(uri: string, opts?: { expiresInS?: number }): Promise<string>;
 }
 
+// ---------------------------------------------------------------------------
+// Commerce (the owner's online store: Stores desk)
+// ---------------------------------------------------------------------------
+
+export type StoreOrder = {
+  id: string;
+  /** What the owner calls it, e.g. "#1042". */
+  name: string;
+  createdAt: string;
+  cancelledAt?: string;
+  /** Total the customer paid, in the store currency. */
+  total: number;
+  currency: string;
+  financialStatus: string;
+  fulfillmentStatus: string;
+  itemCount: number;
+  /** Line items priced at zero (free products are usually a mistake in a dropshipping store). */
+  freeItemCount: number;
+};
+
+export type StoreProduct = {
+  id: string;
+  title: string;
+  status: "active" | "draft" | "archived";
+  price: number;
+  /** null when the store does not track stock for it. */
+  inventory: number | null;
+};
+
+export type StoreInfo = { name: string; domain: string; currency: string; timezone?: string };
+
+/** Read-only access to the owner's store. The Stores desk never writes to it. */
+export interface Commerce extends ProviderBase {
+  storeInfo(): Promise<StoreInfo>;
+  /** Orders created at or after `since`, newest first, up to `limit` (default 250). */
+  listOrders(opts: { since: string; limit?: number }): Promise<StoreOrder[]>;
+  /** Products by status, up to `limit` (default 250). */
+  listProducts(opts?: { status?: StoreProduct["status"]; limit?: number }): Promise<StoreProduct[]>;
+}
+
 /** Everything a module can ask for. Unconfigured providers are absent. */
 export type ProviderRegistry = {
   publisher?: Publisher;
@@ -370,4 +410,5 @@ export type ProviderRegistry = {
   notifier?: Notifier;
   crm?: Crm;
   storage?: Storage;
+  commerce?: Commerce;
 };

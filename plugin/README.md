@@ -71,6 +71,7 @@ Install it from Claude Code:
 | `text-posts` | scripting | Write the weekly batch of text posts for X, Threads and LinkedIn from what the business already said and proved this week, checked in code … |
 | `voice-profile` | scripting | Build or refresh brand/voice.md from the owner's own on-camera transcripts, as counted evidence rather than adjectives, including the banne… |
 | `write-script` | scripting | Write one short-form video script for a content item in the owner's own voice. Remix first (closely remake a proven post, a competitor's ou… |
+| `stores-desk` | stores | Answer the owner's questions about their online store (orders, sales, late shipments, prices at $0, low stock) from the Stores desk. Use wh… |
 | `content-strategy` | strategy | Decide what content to make and why, using lanes, weekly quotas, the funnel mix, angles, story structures and the proof inventory. Use for … |
 | `daily-brief` | strategy | Run and draft the "Film today" brief (or the weekly batch-day edition): what to film today, why, by when, with headers and shoot directions… |
 | `trial-reels` | trial-reels | Turn clean reels (no captions, no title) into a day of Instagram trial reel variations and schedule them as TRIAL reels only. Each variatio… |

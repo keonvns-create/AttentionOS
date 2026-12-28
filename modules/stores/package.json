@@ -1,0 +1,18 @@
+{
+  "name": "@attentionos/module-stores",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Stores desk: a read-only evening check of the owner's online store (orders, sales, late shipments, free-item orders, low stock).",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@attentionos/core": "workspace:*",
+    "zod": "^4.6.5"
+  }
+}

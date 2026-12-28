@@ -1,0 +1,15 @@
+{
+  "id": "stores",
+  "name": "Stores",
+  "description": "The Stores desk: reads your online store every evening and tells you about orders, sales, late shipments, free-item orders and low stock. Read only: it never changes your store.",
+  "agent": "chief_of_staff",
+  "tier": "opt-in",
+  "level": 1,
+  "dependsOn": [],
+  "requiredProviders": ["commerce"],
+  "optionalProviders": ["notifier"],
+  "schedules": {
+    "stores.daily-check": "49 18 * * *"
+  },
+  "requiresAcknowledgement": []
+}

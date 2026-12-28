@@ -477,6 +477,8 @@ export const KNOWN_KEYS: KeyInfo[] = [
   { name: "DISCORD_CHANNEL_ID", label: "Discord channel id", purpose: "Where the bot posts.", where: "Discord → right-click the channel → Copy channel ID", editable: true },
   { name: "OPENAI_API_KEY", label: "OpenAI", purpose: "Only for cloud speech-to-text or generated images.", where: "platform.openai.com → API keys", editable: true },
   { name: "CRM_WEBHOOK_URL", label: "CRM webhook", purpose: "Where new leads are sent.", where: "Your CRM, Zapier, Make or n8n", editable: true },
+  { name: "SHOPIFY_STORE_DOMAIN", label: "Shopify store address", purpose: "Which store the Stores desk reads (your <name>.myshopify.com address).", where: "Shopify admin → Settings → Domains", editable: true },
+  { name: "SHOPIFY_ADMIN_TOKEN", label: "Shopify access token", purpose: "Lets the Stores desk read orders and products. Read only.", where: "Shopify admin → Settings → Apps and sales channels → Develop apps → your app → API credentials", editable: true },
   { name: "ATTENTIONOS_WEBHOOK_SECRET", label: "Webhook secret", purpose: "Lets the worker verify incoming webhooks.", where: "Your publishing provider's webhook settings", editable: true },
   { name: "ATTENTIONOS_STUDIO_TOKEN", label: "Studio access key", purpose: "Sign-in for Studio when it asks for one (on a server or behind a proxy).", where: "Created by `attentionos up`", editable: false },
 ];
@@ -614,6 +616,7 @@ export const PROVIDER_KEYS: Record<string, Record<string, string[]>> = {
   notifier: { telegram: ["TELEGRAM_BOT_TOKEN", "TELEGRAM_CHAT_ID"], discord: ["DISCORD_BOT_TOKEN", "DISCORD_CHANNEL_ID"], email: [], console: [] },
   crm: { lite: [], webhook: ["CRM_WEBHOOK_URL"], sheets: [], gohighlevel: [], hubspot: [] },
   storage: { local: [], supabase: [], s3: [] },
+  commerce: { none: [], shopify: ["SHOPIFY_STORE_DOMAIN", "SHOPIFY_ADMIN_TOKEN"] },
 };
 
 export const PROVIDER_LABELS: Record<string, string> = {
@@ -627,4 +630,5 @@ export const PROVIDER_LABELS: Record<string, string> = {
   notifier: "Notifications",
   crm: "Leads (CRM)",
   storage: "File storage",
+  commerce: "Your online store",
 };

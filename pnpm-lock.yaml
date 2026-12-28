@@ -257,6 +257,9 @@ importers:
       '@attentionos/module-scripting':
         specifier: workspace:*
         version: link:../../modules/scripting
+      '@attentionos/module-stores':
+        specifier: workspace:*
+        version: link:../../modules/stores
       '@attentionos/module-strategy':
         specifier: workspace:*
         version: link:../../modules/strategy
@@ -269,6 +272,9 @@ importers:
       '@attentionos/provider-asr-whispercpp':
         specifier: workspace:*
         version: link:../../packages/providers/asr-whispercpp
+      '@attentionos/provider-commerce-shopify':
+        specifier: workspace:*
+        version: link:../../packages/providers/commerce-shopify
       '@attentionos/provider-crm-webhook':
         specifier: workspace:*
         version: link:../../packages/providers/crm-webhook
@@ -599,6 +605,15 @@ importers:
         specifier: workspace:*
         version: link:../../packages/db
 
+  modules/stores:
+    dependencies:
+      '@attentionos/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      zod:
+        specifier: ^4.6.5
+        version: 4.6.5
+
   modules/strategy:
     dependencies:
       '@attentionos/core':
@@ -758,6 +773,18 @@ importers:
       '@attentionos/media':
         specifier: workspace:*
         version: link:../../media
+      zod:
+        specifier: ^4.6.5
+        version: 4.6.5
+
+  packages/providers/commerce-shopify:
+    dependencies:
+      '@attentionos/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@attentionos/provider-shared':
+        specifier: workspace:*
+        version: link:../../provider-shared
       zod:
         specifier: ^4.6.5
         version: 4.6.5
