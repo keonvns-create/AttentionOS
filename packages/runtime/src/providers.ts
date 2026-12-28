@@ -38,6 +38,7 @@ export const PROVIDER_PACKAGES: Record<ProviderKind, Record<string, string>> = {
   crm: { webhook: "crm-webhook", sheets: "crm-webhook", gohighlevel: "crm-webhook", hubspot: "crm-webhook" },
   storage: { supabase: "storage-supabase", s3: "storage-s3" },
   commerce: { shopify: "commerce-shopify" },
+  mailbox: { imap: "mailbox-imap" },
 };
 
 /** Trend source kinds (brand/sources.yaml) → package. */
@@ -61,6 +62,7 @@ const REQUIRED_METHODS: Record<ProviderKind, string[]> = {
   crm: ["upsertLead", "health"],
   storage: ["put", "get", "url", "health"],
   commerce: ["storeInfo", "listOrders", "listProducts", "health"],
+  mailbox: ["address", "listMessages", "saveDraft", "health"],
 };
 
 const KIND_FACTORY: Record<ProviderKind, string> = {
@@ -74,6 +76,7 @@ const KIND_FACTORY: Record<ProviderKind, string> = {
   crm: "createCrm",
   storage: "createStorage",
   commerce: "createCommerce",
+  mailbox: "createMailbox",
 };
 
 export function implementsKind(value: unknown, kind: ProviderKind): boolean {

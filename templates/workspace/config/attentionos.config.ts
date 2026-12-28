@@ -110,6 +110,7 @@ export default defineConfig({
     crm: "lite", // lite | webhook | sheets | gohighlevel | hubspot
     storage: "local", // local | s3 (supabase works too if you already use it)
     commerce: "none", // none | shopify (your online store, read by the Stores desk)
+    mailbox: "none", // none | imap (the inbox customers write to, read by the customer service desk)
   },
 
   // The knowledge store: your Brand Kit, posts, scripts and research, searchable by meaning and by keywords,

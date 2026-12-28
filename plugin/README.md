@@ -74,6 +74,7 @@ Install it from Claude Code:
 | `stores-desk` | stores | Answer the owner's questions about their online store (orders, sales, late shipments, prices at $0, low stock) from the Stores desk. Use wh… |
 | `content-strategy` | strategy | Decide what content to make and why, using lanes, weekly quotas, the funnel mix, angles, story structures and the proof inventory. Use for … |
 | `daily-brief` | strategy | Run and draft the "Film today" brief (or the weekly batch-day edition): what to film today, why, by when, with headers and shoot directions… |
+| `support-desk` | support | Draft replies to an online store's customer emails for the owner to check and send, and answer the owner's questions about customer email. … |
 | `trial-reels` | trial-reels | Turn clean reels (no captions, no title) into a day of Instagram trial reel variations and schedule them as TRIAL reels only. Each variatio… |
 
 The AttentionOS MCP server is configured by your workspace's `.mcp.json`, not by this plugin.

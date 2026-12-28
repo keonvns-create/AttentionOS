@@ -1,0 +1,19 @@
+{
+  "name": "@attentionos/module-support",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Customer service desk: reads customer email, looks up orders, and saves reply drafts for the owner to send. Never sends.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@attentionos/core": "workspace:*",
+    "@attentionos/db": "workspace:*",
+    "zod": "^4.6.5"
+  }
+}

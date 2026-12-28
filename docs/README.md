@@ -45,6 +45,7 @@ Each stage of the loop is a module you can turn on or off.
 | [trial-reels](modules/trial-reels.md) | Publisher | Default | A day of Instagram trial reels from one clean reel: varied, checked, scheduled after your OK |
 | [community](modules/community.md) | Community | Default | Keyword DMs, lead magnets, DM triage, reply drafts |
 | [ops](modules/ops.md) | Chief of Staff | Core | Morning brief, chat, approvals, quiet hours, demo mode |
+| [support](modules/support.md) | Community | Opt-in | Customer email: reads it, looks up the order, saves a reply draft for you to send (never sends) |
 | [stores](modules/stores.md) | Chief of Staff | Opt-in | Evening check of your online store: orders, sales, late shipments, $0 prices, low stock (read only) |
 | [learn](modules/learn.md) | Analyst | Core | What worked, why, and what to make next |
 | [knowledge](modules/knowledge.md) | Analyst | Core | A searchable memory of your Brand Kit, posts, scripts and research, on your own machine |

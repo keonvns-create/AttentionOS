@@ -398,6 +398,37 @@ export interface Commerce extends ProviderBase {
   listProducts(opts?: { status?: StoreProduct["status"]; limit?: number }): Promise<StoreProduct[]>;
 }
 
+// ---------------------------------------------------------------------------
+// Mailbox (the owner's customer email inbox: customer service desk)
+// ---------------------------------------------------------------------------
+
+export type MailMessage = {
+  /** The message's own Message-ID header, used to thread a reply. */
+  messageId: string;
+  from: string;
+  fromName?: string;
+  to: string[];
+  subject: string;
+  date: string;
+  /** Plain text of the body (HTML turned into text), quoted history cut where it can be found. */
+  text: string;
+  references?: string[];
+  /** True when the message carries list or bulk-mail headers (newsletters, notifications). */
+  bulk: boolean;
+};
+
+export type MailDraft = { to: string; subject: string; text: string; inReplyTo?: string; references?: string[] };
+
+/** Reads the owner's inbox and saves drafts. It never sends: the owner sends from their own mail app. */
+export interface Mailbox extends ProviderBase {
+  /** The address being read. */
+  address(): string;
+  /** Inbox messages received at or after `since`, oldest first, up to `limit` (default 50). */
+  listMessages(opts: { since: string; limit?: number }): Promise<MailMessage[]>;
+  /** Saves a reply in the mailbox's Drafts folder. */
+  saveDraft(draft: MailDraft): Promise<{ saved: true }>;
+}
+
 /** Everything a module can ask for. Unconfigured providers are absent. */
 export type ProviderRegistry = {
   publisher?: Publisher;
@@ -411,4 +442,5 @@ export type ProviderRegistry = {
   crm?: Crm;
   storage?: Storage;
   commerce?: Commerce;
+  mailbox?: Mailbox;
 };

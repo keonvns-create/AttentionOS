@@ -1,0 +1,15 @@
+{
+  "id": "support",
+  "name": "Customer service",
+  "description": "The customer service desk: reads the inbox your customers write to, looks up their order, and saves a reply draft in that inbox for you to check and send. It never sends.",
+  "agent": "community",
+  "tier": "opt-in",
+  "level": 1,
+  "dependsOn": [],
+  "requiredProviders": ["mailbox"],
+  "optionalProviders": ["commerce", "notifier"],
+  "schedules": {
+    "support.check-inbox": "*/30 7-22 * * *"
+  },
+  "requiresAcknowledgement": []
+}

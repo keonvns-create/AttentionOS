@@ -69,9 +69,11 @@ export const configSchema = z.object({
     storage: providerChoice(["local", "supabase", "s3"] as const, "local"),
     /** The owner's online store, read by the Stores desk. */
     commerce: providerChoice(["none", "shopify"] as const, "none"),
+    /** The inbox customers write to, read by the customer service desk. */
+    mailbox: providerChoice(["none", "imap"] as const, "none"),
   }).default({
     publisher: "zernio", inbox: "zernio", ownAnalytics: "zernio", scraper: "apify", asr: "whispercpp",
-    renderer: "cut", imageGen: "none", notifier: "telegram", crm: "lite", storage: "local", commerce: "none",
+    renderer: "cut", imageGen: "none", notifier: "telegram", crm: "lite", storage: "local", commerce: "none", mailbox: "none",
   }),
 
   /**
