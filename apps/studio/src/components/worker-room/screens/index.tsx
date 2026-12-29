@@ -8,6 +8,7 @@ import { CommentReplies, DmCloser, LeadLogger } from "./inbox";
 import { FilmList, IdeaPicker, LaneBalance } from "./planning";
 import { CrossPoster, Scheduler, Thumbnails } from "./publishing";
 import { PostIdeas, ProductPicks, PromoEmail } from "./marketing";
+import { EdgeFinder, LineWatch, ParlayBuilder } from "./sports";
 import { CompetitorWatch, TranscriptReader, TrendScout } from "./research";
 import { HookWriter, ScriptWriter, VoiceCheck } from "./scripting";
 import { CustomerService, OrderLookup, StoreCheck } from "./stores";
@@ -37,4 +38,7 @@ export const SCENES: Record<RobotId, ComponentType<SceneProps>> = {
   picks: ProductPicks,
   postideas: PostIdeas,
   promo: PromoEmail,
+  linewatch: LineWatch,
+  edgefinder: EdgeFinder,
+  parlays: ParlayBuilder,
 };

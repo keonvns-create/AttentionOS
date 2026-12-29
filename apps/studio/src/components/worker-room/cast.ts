@@ -5,7 +5,7 @@ import type { AgentKey } from "@attentionos/core";
  * the Chief of Staff on the dais. Team order is the order work moves around the room (clockwise from the Chief).
  */
 
-export type TeamId = "research" | "planning" | "scripting" | "editing" | "publishing" | "inbox" | "stores" | "marketing";
+export type TeamId = "research" | "planning" | "scripting" | "editing" | "publishing" | "inbox" | "stores" | "marketing" | "sports";
 
 export type RobotId =
   | "trend" | "rival" | "transcript"
@@ -15,7 +15,8 @@ export type RobotId =
   | "thumbs" | "scheduler" | "poster"
   | "comments" | "dm" | "leads"
   | "storecheck" | "custmail" | "orders"
-  | "picks" | "postideas" | "promo";
+  | "picks" | "postideas" | "promo"
+  | "linewatch" | "edgefinder" | "parlays";
 
 export interface Team {
   id: TeamId;
@@ -43,6 +44,7 @@ export const TEAMS: readonly Team[] = [
   { id: "inbox", agent: "community", name: "Inbox", line: "Inbox answers every comment and DM.", tint: "#6d7cff", ticket: "Reply", robots: ["comments", "dm", "leads"] },
   { id: "stores", agent: "store_manager", name: "Stores", line: "Stores watches your shop and answers customers.", tint: "#5b8cff", ticket: "Order", robots: ["storecheck", "custmail", "orders"] },
   { id: "marketing", agent: "marketer", name: "Marketing", line: "Marketing picks products to push and writes the promos.", tint: "#f0a04b", ticket: "Promo", robots: ["picks", "postideas", "promo"] },
+  { id: "sports", agent: "sports_analyst", name: "Sports", line: "Sports finds the best picks and checks yours. Its own space.", tint: "#2fd08a", ticket: "Pick", robots: ["linewatch", "edgefinder", "parlays"] },
 ];
 
 export const ROBOT_NAME: Record<RobotId, string> = {
@@ -70,6 +72,9 @@ export const ROBOT_NAME: Record<RobotId, string> = {
   picks: "Product Picks",
   postideas: "Post Ideas",
   promo: "Promo Email",
+  linewatch: "Line Watch",
+  edgefinder: "Edge Finder",
+  parlays: "Parlay Builder",
 };
 
 export const TEAM_BY_AGENT: Record<string, Team> = Object.fromEntries(TEAMS.map((t) => [t.agent, t]));

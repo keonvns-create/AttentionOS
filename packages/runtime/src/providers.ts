@@ -39,6 +39,7 @@ export const PROVIDER_PACKAGES: Record<ProviderKind, Record<string, string>> = {
   storage: { supabase: "storage-supabase", s3: "storage-s3" },
   commerce: { shopify: "commerce-shopify" },
   mailbox: { imap: "mailbox-imap" },
+  odds: { theoddsapi: "odds-theoddsapi" },
 };
 
 /** Trend source kinds (brand/sources.yaml) → package. */
@@ -63,6 +64,7 @@ const REQUIRED_METHODS: Record<ProviderKind, string[]> = {
   storage: ["put", "get", "url", "health"],
   commerce: ["storeInfo", "listOrders", "listProducts", "health"],
   mailbox: ["address", "listMessages", "saveDraft", "health"],
+  odds: ["listEvents", "eventProps", "gameLines", "scores", "usage", "health"],
 };
 
 const KIND_FACTORY: Record<ProviderKind, string> = {
@@ -77,6 +79,7 @@ const KIND_FACTORY: Record<ProviderKind, string> = {
   storage: "createStorage",
   commerce: "createCommerce",
   mailbox: "createMailbox",
+  odds: "createOdds",
 };
 
 export function implementsKind(value: unknown, kind: ProviderKind): boolean {

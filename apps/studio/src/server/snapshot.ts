@@ -13,6 +13,7 @@ const NAMES: Record<AgentKey, string> = {
   analyst: "Analyst",
   store_manager: "Store Manager",
   marketer: "Marketer",
+  sports_analyst: "Sports Analyst",
 };
 
 type EventRow = { id: string | number; ts: Date; agent: string; run_id: string | null; kind: LiveEvent["kind"]; message: string; data: unknown };

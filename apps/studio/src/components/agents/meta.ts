@@ -16,7 +16,7 @@ export type AgentInfo = {
   studioLink?: { href: string; label: string };
 };
 
-export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager", "marketer"];
+export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager", "marketer", "sports_analyst"];
 
 export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
   chief_of_staff: {
@@ -107,6 +107,15 @@ export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
     about: "Every Monday it reads your store, picks the products worth pushing this week, adds post ideas for them to your Scripts list and saves a promo email in your Drafts. It never posts, sends or changes the store.",
     owns: ["Weekly product picks", "Product post ideas", "Promo email drafts"],
     jobs: [{ id: "marketing.weekly-plan", label: "Plan this week's marketing now", description: "Picks products, adds post ideas and drafts a promo email.", ai: true }],
+  },
+  sports_analyst: {
+    key: "sports_analyst",
+    name: "Sports Analyst",
+    monogram: "Sp",
+    role: "Finds the best picks and checks yours",
+    about: "Its own space, apart from the content team. Every afternoon it reads player lines from PrizePicks, Underdog, DraftKings Pick6 and the big sportsbooks, finds the picks the books think hit most with a fair price to beat on Sleeper, builds the best entries and spots cheap Polymarket prices. Ask the Chief to check any pick. It never places anything: you tap every pick in.",
+    owns: ["Daily best picks", "Best entries and parlays", "Checking your picks", "Polymarket prices", "Your weekly spending"],
+    jobs: [{ id: "sports.build-board", label: "Find today's best picks now", description: "Reads today's lines and builds the board. Uses odds credits.", ai: false }],
   },
 };
 

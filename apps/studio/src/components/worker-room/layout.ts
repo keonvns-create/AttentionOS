@@ -3,8 +3,8 @@
 import { TEAMS, type RobotId, type TeamId } from "./cast";
 import { bounds, iso, type Pt } from "./iso";
 
-export const W = 39;
-export const D = 34;
+export const W = 44;
+export const D = 40;
 export const H = 9.1;
 export const SLAB = 0.6;
 
@@ -98,10 +98,17 @@ export const ROWS: Record<TeamId, Row> = {
   },
   marketing: {
     orient: "y",
-    at: [[36.5, 12.2], [36.5, 15.7], [36.5, 19.2]],
-    pad: rect(33.9, 10.3, 38.4, 21.1),
-    label: { x: 38.05, y: 20.7, along: "y" },
-    link: [[CORE.x + 1.2, CORE.y + 0.6], [24.4, CORE.y + 0.6], [24.4, 22.7], [32.6, 22.7], [32.6, 15.7], [33.8, 15.7]],
+    at: [[41.0, 12.2], [41.0, 15.7], [41.0, 19.2]],
+    pad: rect(38.4, 10.3, 42.9, 21.1),
+    label: { x: 42.55, y: 20.7, along: "y" },
+    link: [[CORE.x + 1.2, CORE.y + 0.6], [24.4, CORE.y + 0.6], [24.4, 22.4], [36.9, 22.4], [36.9, 15.7], [38.3, 15.7]],
+  },
+  sports: {
+    orient: "y",
+    at: [[41.6, 25.4], [41.6, 28.5], [41.6, 31.6]],
+    pad: rect(39.0, 23.6, 43.5, 33.4),
+    label: { x: 43.15, y: 33.0, along: "y" },
+    link: [[CORE.x + 1.1, CORE.y + 1.2], [23.8, CORE.y + 1.2], [23.8, 23.5], [38.75, 23.5], [38.75, 28.5], [38.95, 28.5]],
   },
 };
 
@@ -192,5 +199,6 @@ export const FRAMES: Record<StopId, Rect> = {
   inbox: rowRect("inbox", [iso(0, 11.5, PHONE.z0 + 3)]),
   stores: rowRect("stores"),
   marketing: rowRect("marketing"),
+  sports: rowRect("sports"),
   feed: bounds([iso(0, phoneStart(0) - 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, PHONE.z0 - 0.5), iso(0, phoneStart(0) - 0.4, PHONE.z0 - 0.5)], 8),
 };

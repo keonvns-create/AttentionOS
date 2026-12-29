@@ -440,6 +440,40 @@ export interface Mailbox extends ProviderBase {
   saveDraft(draft: MailDraft): Promise<{ saved: true }>;
 }
 
+export type SportsEvent = { id: string; sport: string; startsAt: string; home: string; away: string };
+
+/** One side of a player line at one book. `price` is decimal odds (2.0 = even money); pick'em apps' prices are not used. */
+export type PropLine = {
+  eventId: string;
+  book: string;
+  market: string;
+  player: string;
+  side: "over" | "under";
+  line: number;
+  price: number;
+  /** Alternate lines (pick'em demons and goblins, non-default multipliers). */
+  alternate?: boolean;
+};
+
+/** A moneyline price at one book or exchange, decimal odds. */
+export type GameLine = { eventId: string; book: string; team: string; price: number };
+
+export type GameResult = { eventId: string; completed: boolean; scores: { team: string; score: number }[] };
+
+/** Reads public odds: games, player lines and moneylines. It can't place anything. */
+export interface SportsOdds extends ProviderBase {
+  /** Games starting between `from` and `to` (ISO). Free to call. */
+  listEvents(sport: string, opts: { from: string; to: string }): Promise<SportsEvent[]>;
+  /** Player lines for one game from the given books. Costs credits per market. */
+  eventProps(sport: string, eventId: string, opts: { markets: string[]; books: string[] }): Promise<PropLine[]>;
+  /** Moneylines for every upcoming game in a sport from the given books (1 credit). */
+  gameLines(sport: string, opts: { books: string[] }): Promise<{ events: SportsEvent[]; lines: GameLine[] }>;
+  /** Final and live scores from the last `daysFrom` days (1 to 3). */
+  scores(sport: string, opts: { daysFrom: number }): Promise<GameResult[]>;
+  /** Credits left and used, as of the last call. */
+  usage(): { remaining?: number; used?: number };
+}
+
 /** Everything a module can ask for. Unconfigured providers are absent. */
 export type ProviderRegistry = {
   publisher?: Publisher;
@@ -454,4 +488,5 @@ export type ProviderRegistry = {
   storage?: Storage;
   commerce?: Commerce;
   mailbox?: Mailbox;
+  odds?: SportsOdds;
 };

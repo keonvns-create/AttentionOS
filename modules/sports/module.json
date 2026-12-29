@@ -1,0 +1,15 @@
+{
+  "id": "sports",
+  "name": "Sports",
+  "description": "The sports desk, its own space: every day it reads player lines from the pick'em apps and the big sportsbooks, finds the picks the books think hit most, builds the best entries, spots cheap prices on Polymarket, and checks any pick you ask about. It never places anything: you tap every pick in.",
+  "agent": "sports_analyst",
+  "tier": "opt-in",
+  "level": 1,
+  "dependsOn": [],
+  "requiredProviders": ["odds"],
+  "optionalProviders": ["notifier"],
+  "schedules": {
+    "sports.build-board": "23 14 * * *"
+  },
+  "requiresAcknowledgement": []
+}

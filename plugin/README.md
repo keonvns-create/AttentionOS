@@ -38,6 +38,7 @@ Install it from Claude Code:
 | `attention:copywriter` | Words. Use to write or revise video scripts, hooks, per-platform captions, carousel copy, text posts and lead-magnet guides in the owner's … |
 | `attention:marketer` | Store marketing. Use for "what should I promote?", this week's product picks, product post ideas and the promo email draft. Picks and write… |
 | `attention:publisher` | Distribution. Use to schedule approved content, cross-post or backfill to other platforms, build tracked links and run a dry run of the wee… |
+| `attention:sports-analyst` | The sports desk, its own space apart from the content team. Use for today's best picks, "is this pick good", entries and parlays, Polymarke… |
 | `attention:store-manager` | Stores and customers. Use for questions about the owner's online store (orders, sales, late shipments, $0 prices, low stock) and their cust… |
 | `attention:strategist` | Planning. Use to decide what to make and when, build the daily "Film today" brief or a batch-day plan, balance lanes and the funnel mix, an… |
 
@@ -74,6 +75,7 @@ Install it from Claude Code:
 | `text-posts` | scripting | Write the weekly batch of text posts for X, Threads and LinkedIn from what the business already said and proved this week, checked in code … |
 | `voice-profile` | scripting | Build or refresh brand/voice.md from the owner's own on-camera transcripts, as counted evidence rather than adjectives, including the banne… |
 | `write-script` | scripting | Write one short-form video script for a content item in the owner's own voice. Remix first (closely remake a proven post, a competitor's ou… |
+| `sports-desk` | sports | The sports desk, its own space. Use for "best picks today", "what should I play on Sleeper", "is this pick good", parlays and entries, Poly… |
 | `stores-desk` | stores | Answer the owner's questions about their online store (orders, sales, late shipments, prices at $0, low stock) from the Stores desk. Use wh… |
 | `content-strategy` | strategy | Decide what content to make and why, using lanes, weekly quotas, the funnel mix, angles, story structures and the proof inventory. Use for … |
 | `daily-brief` | strategy | Run and draft the "Film today" brief (or the weekly batch-day edition): what to film today, why, by when, with headers and shoot directions… |

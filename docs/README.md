@@ -46,6 +46,7 @@ Each stage of the loop is a module you can turn on or off.
 | [community](modules/community.md) | Community | Default | Keyword DMs, lead magnets, DM triage, reply drafts |
 | [ops](modules/ops.md) | Chief of Staff | Core | Morning brief, chat, approvals, quiet hours, demo mode |
 | [support](modules/support.md) | Store Manager | Opt-in | Customer email: reads it, looks up the order, saves a reply draft for you to send (never sends) |
+| [sports](modules/sports.md) | Sports Analyst | Opt-in | Its own space: best player picks with a fair price for Sleeper, best entries, cheap Polymarket prices, checks any pick (never places anything) |
 | [marketing](modules/marketing.md) | Marketer | Opt-in | Every Monday: picks products to push, adds post ideas to Scripts, saves a promo email draft (never posts or sends) |
 | [stores](modules/stores.md) | Store Manager | Opt-in | Evening check of your online store: orders, sales, late shipments, $0 prices, low stock (read only) |
 | [learn](modules/learn.md) | Analyst | Core | What worked, why, and what to make next |

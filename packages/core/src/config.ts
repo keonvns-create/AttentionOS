@@ -71,9 +71,10 @@ export const configSchema = z.object({
     commerce: providerChoice(["none", "shopify"] as const, "none"),
     /** The inbox customers write to, read by the customer service desk. */
     mailbox: providerChoice(["none", "imap"] as const, "none"),
+    odds: providerChoice(["none", "theoddsapi"] as const, "none"),
   }).default({
     publisher: "zernio", inbox: "zernio", ownAnalytics: "zernio", scraper: "apify", asr: "whispercpp",
-    renderer: "cut", imageGen: "none", notifier: "telegram", crm: "lite", storage: "local", commerce: "none", mailbox: "none",
+    renderer: "cut", imageGen: "none", notifier: "telegram", crm: "lite", storage: "local", commerce: "none", mailbox: "none", odds: "none",
   }),
 
   /**

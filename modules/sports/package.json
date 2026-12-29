@@ -1,0 +1,19 @@
+{
+  "name": "@attentionos/module-sports",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Sports desk: best player picks, entries and prediction-market prices from public odds. Never places anything.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@attentionos/core": "workspace:*",
+    "@attentionos/db": "workspace:*",
+    "zod": "^4.6.5"
+  }
+}
