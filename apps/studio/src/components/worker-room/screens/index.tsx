@@ -7,6 +7,7 @@ import { Captions, Cutter, Remix } from "./editing";
 import { CommentReplies, DmCloser, LeadLogger } from "./inbox";
 import { FilmList, IdeaPicker, LaneBalance } from "./planning";
 import { CrossPoster, Scheduler, Thumbnails } from "./publishing";
+import { PostIdeas, ProductPicks, PromoEmail } from "./marketing";
 import { CompetitorWatch, TranscriptReader, TrendScout } from "./research";
 import { HookWriter, ScriptWriter, VoiceCheck } from "./scripting";
 import { CustomerService, OrderLookup, StoreCheck } from "./stores";
@@ -33,4 +34,7 @@ export const SCENES: Record<RobotId, ComponentType<SceneProps>> = {
   storecheck: StoreCheck,
   custmail: CustomerService,
   orders: OrderLookup,
+  picks: ProductPicks,
+  postideas: PostIdeas,
+  promo: PromoEmail,
 };

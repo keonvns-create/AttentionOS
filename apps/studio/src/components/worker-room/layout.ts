@@ -3,7 +3,7 @@
 import { TEAMS, type RobotId, type TeamId } from "./cast";
 import { bounds, iso, type Pt } from "./iso";
 
-export const W = 34;
+export const W = 39;
 export const D = 34;
 export const H = 9.1;
 export const SLAB = 0.6;
@@ -96,6 +96,13 @@ export const ROWS: Record<TeamId, Row> = {
     label: { x: 7.25, y: 33.0, along: "y" },
     link: [[CORE.x - 1, CORE.y + 1], [10.5, 23.5], [10.5, 28.9], [7.7, 28.9]],
   },
+  marketing: {
+    orient: "y",
+    at: [[36.5, 12.2], [36.5, 15.7], [36.5, 19.2]],
+    pad: rect(33.9, 10.3, 38.4, 21.1),
+    label: { x: 38.05, y: 20.7, along: "y" },
+    link: [[CORE.x + 1.2, CORE.y + 0.6], [24.4, CORE.y + 0.6], [24.4, 22.7], [32.6, 22.7], [32.6, 15.7], [33.8, 15.7]],
+  },
 };
 
 export const CHIEF_LINK: readonly (readonly [number, number])[] = [[CORE.x - 1, CORE.y - 1], [CHIEF.dais[1] + 0.1, CHIEF.dais[1] + 0.1]];
@@ -171,7 +178,7 @@ function rowRect(team: TeamId, extra: readonly Pt[] = []): Rect {
 export type StopId = "room" | "chief" | "brain" | TeamId | "feed";
 
 /** On a tall phone screen the wide shot trims the two empty side corners so the teams read larger. */
-export const ROOM_TALL: Rect = { x: -765, y: VIEW.y, w: 1530, h: VIEW.h };
+export const ROOM_TALL: Rect = { x: VIEW.x + 69, y: VIEW.y, w: VIEW.w - 138, h: VIEW.h };
 
 export const FRAMES: Record<StopId, Rect> = {
   room: VIEW,
@@ -184,5 +191,6 @@ export const FRAMES: Record<StopId, Rect> = {
   publishing: rowRect("publishing"),
   inbox: rowRect("inbox", [iso(0, 11.5, PHONE.z0 + 3)]),
   stores: rowRect("stores"),
+  marketing: rowRect("marketing"),
   feed: bounds([iso(0, phoneStart(0) - 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, PHONE.z0 - 0.5), iso(0, phoneStart(0) - 0.4, PHONE.z0 - 0.5)], 8),
 };

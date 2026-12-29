@@ -376,6 +376,8 @@ export type StoreOrder = {
   itemCount: number;
   /** Line items priced at zero (free products are usually a mistake in a dropshipping store). */
   freeItemCount: number;
+  /** What was bought, when the provider reads it. Used to find best sellers. */
+  lines?: { productId?: string; title: string; quantity: number }[];
 };
 
 export type StoreProduct = {
@@ -385,6 +387,15 @@ export type StoreProduct = {
   price: number;
   /** null when the store does not track stock for it. */
   inventory: number | null;
+  handle?: string;
+  /** The public product page, when the product is on the online store. */
+  url?: string;
+  productType?: string;
+  /** Plain-text description, shortened. */
+  description?: string;
+  imageUrl?: string;
+  /** The "was" price, when the product is on sale. */
+  compareAtPrice?: number;
 };
 
 export type StoreInfo = { name: string; domain: string; currency: string; timezone?: string };

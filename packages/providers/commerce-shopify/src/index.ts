@@ -55,7 +55,12 @@ const ordersData = z.looseObject({
       displayFulfillmentStatus: z.string().nullish(),
       totalPriceSet: money,
       lineItems: z.looseObject({
-        nodes: z.array(z.looseObject({ quantity: z.number(), originalUnitPriceSet: money })),
+        nodes: z.array(z.looseObject({
+          quantity: z.number(),
+          title: z.string().nullish(),
+          product: z.looseObject({ id: z.string() }).nullish(),
+          originalUnitPriceSet: money,
+        })),
       }),
     })),
     pageInfo,
@@ -70,6 +75,12 @@ const productsData = z.looseObject({
       tracksInventory: z.boolean().nullish(),
       totalInventory: z.number().nullish(),
       priceRangeV2: z.looseObject({ minVariantPrice: z.looseObject({ amount: z.string() }) }),
+      handle: z.string().nullish(),
+      onlineStoreUrl: z.string().nullish(),
+      productType: z.string().nullish(),
+      description: z.string().nullish(),
+      compareAtPriceRange: z.looseObject({ minVariantCompareAtPrice: z.looseObject({ amount: z.string() }).nullish() }).nullish(),
+      featuredMedia: z.looseObject({ preview: z.looseObject({ image: z.looseObject({ url: z.string() }).nullish() }).nullish() }).nullish(),
     })),
     pageInfo,
   }),
@@ -81,14 +92,19 @@ const ORDERS_QUERY = `query Orders($first: Int!, $after: String, $query: String)
     nodes {
       id name createdAt cancelledAt displayFinancialStatus displayFulfillmentStatus
       totalPriceSet { shopMoney { amount currencyCode } }
-      lineItems(first: 50) { nodes { quantity originalUnitPriceSet { shopMoney { amount currencyCode } } } }
+      lineItems(first: 50) { nodes { quantity title product { id } originalUnitPriceSet { shopMoney { amount currencyCode } } } }
     }
     pageInfo { hasNextPage endCursor }
   }
 }`;
 const PRODUCTS_QUERY = `query Products($first: Int!, $after: String, $query: String) {
   products(first: $first, after: $after, query: $query, sortKey: TITLE) {
-    nodes { id title status tracksInventory totalInventory priceRangeV2 { minVariantPrice { amount } } }
+    nodes {
+      id title status tracksInventory totalInventory handle onlineStoreUrl productType description(truncateAt: 400)
+      priceRangeV2 { minVariantPrice { amount } }
+      compareAtPriceRange { minVariantCompareAtPrice { amount } }
+      featuredMedia { preview { image { url } } }
+    }
     pageInfo { hasNextPage endCursor }
   }
 }`;
@@ -207,6 +223,7 @@ export function createShopifyCommerce(opts: ShopifyCreateOptions): Commerce {
             fulfillmentStatus: o.displayFulfillmentStatus ?? "UNKNOWN",
             itemCount: lines.reduce((n, l) => n + l.quantity, 0),
             freeItemCount: lines.filter((l) => Number(l.originalUnitPriceSet.shopMoney.amount) === 0).reduce((n, l) => n + l.quantity, 0),
+            lines: lines.map((l) => ({ ...(l.product?.id ? { productId: l.product.id } : {}), title: l.title ?? "", quantity: l.quantity })),
           });
         }
         after = orders.pageInfo.hasNextPage ? orders.pageInfo.endCursor : null;
@@ -222,12 +239,20 @@ export function createShopifyCommerce(opts: ShopifyCreateOptions): Commerce {
         const { products }: z.output<typeof productsData> = await query(PRODUCTS_QUERY, { first, after, query: `status:${status}` }, productsData);
         for (const p of products.nodes) {
           const s = p.status.toLowerCase();
+          const price = Number(p.priceRangeV2.minVariantPrice.amount);
+          const was = p.compareAtPriceRange?.minVariantCompareAtPrice ? Number(p.compareAtPriceRange.minVariantCompareAtPrice.amount) : undefined;
           out.push({
             id: p.id,
             title: p.title,
             status: s === "draft" || s === "archived" ? s : "active",
-            price: Number(p.priceRangeV2.minVariantPrice.amount),
+            price,
             inventory: p.tracksInventory ? (p.totalInventory ?? 0) : null,
+            ...(p.handle ? { handle: p.handle } : {}),
+            ...(p.onlineStoreUrl ? { url: p.onlineStoreUrl } : {}),
+            ...(p.productType ? { productType: p.productType } : {}),
+            ...(p.description ? { description: p.description } : {}),
+            ...(p.featuredMedia?.preview?.image?.url ? { imageUrl: p.featuredMedia.preview.image.url } : {}),
+            ...(was && was > price ? { compareAtPrice: was } : {}),
           });
         }
         after = products.pageInfo.hasNextPage ? products.pageInfo.endCursor : null;

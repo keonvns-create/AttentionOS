@@ -54,7 +54,7 @@ export type ScriptsData = {
   tz: string;
 };
 
-const KIND_LABEL: Record<string, string> = { news: "News reel", remix: "Remix", talking_head: "Talking head", offer: "Offer piece" };
+const KIND_LABEL: Record<string, string> = { news: "News reel", remix: "Remix", talking_head: "Talking head", offer: "Offer piece", product: "Product post" };
 
 const CTA_LABEL: Record<string, (kw: string | null) => string> = {
   comment_keyword: (kw) => (kw ? `Comment “${kw}”` : "Comment a keyword"),

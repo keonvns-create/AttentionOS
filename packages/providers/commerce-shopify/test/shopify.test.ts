@@ -80,6 +80,24 @@ describe("shopify commerce", () => {
     ]);
   });
 
+  it("reads product pages, photos and sale prices, and what each order bought", async () => {
+    const products = { data: { products: { nodes: [{
+      id: "p3", title: "Demo Lamp", status: "ACTIVE", tracksInventory: false, totalInventory: 0, priceRangeV2: { minVariantPrice: { amount: "20.00" } },
+      handle: "demo-lamp", onlineStoreUrl: "https://shop.example/products/demo-lamp", productType: "Lighting", description: "A warm lamp.",
+      compareAtPriceRange: { minVariantCompareAtPrice: { amount: "30.00" } }, featuredMedia: { preview: { image: { url: "https://cdn.example/lamp.webp" } } },
+    }], pageInfo: { hasNextPage: false, endCursor: null } } } };
+    const orders = { data: { orders: { nodes: [order(3, "20.00", [], {
+      lineItems: { nodes: [{ quantity: 2, title: "Demo Lamp", product: { id: "p3" }, originalUnitPriceSet: m("10.00") }, { quantity: 1, title: "Gone", product: null, originalUnitPriceSet: m("5.00") }] },
+    })], pageInfo: { hasNextPage: false, endCursor: null } } } };
+    const { provider } = setup([{ method: "POST", match: GQL, respond: [{ body: products }, { body: orders }] }]);
+    expect(await provider!.listProducts()).toEqual([{
+      id: "p3", title: "Demo Lamp", status: "active", price: 20, inventory: null, handle: "demo-lamp", url: "https://shop.example/products/demo-lamp",
+      productType: "Lighting", description: "A warm lamp.", imageUrl: "https://cdn.example/lamp.webp", compareAtPrice: 30,
+    }]);
+    const [o] = await provider!.listOrders({ since: "2026-10-01T00:00:00Z" });
+    expect(o!.lines).toEqual([{ productId: "p3", title: "Demo Lamp", quantity: 2 }, { title: "Gone", quantity: 1 }]);
+  });
+
   it("turns GraphQL errors into provider errors", async () => {
     const { provider } = setup([{ method: "POST", match: GQL, respond: { body: { errors: [{ message: "Access denied for orders field." }] } } }]);
     await expect(provider!.listOrders({ since: "2026-10-01T00:00:00Z" })).rejects.toMatchObject({ code: "auth" });

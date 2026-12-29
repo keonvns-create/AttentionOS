@@ -18,6 +18,7 @@ registerBuiltins({
   "@attentionos/module-stores": () => import("@attentionos/module-stores"),
   "@attentionos/module-strategy": () => import("@attentionos/module-strategy"),
   "@attentionos/module-support": () => import("@attentionos/module-support"),
+  "@attentionos/module-marketing": () => import("@attentionos/module-marketing"),
   "@attentionos/module-trial-reels": () => import("@attentionos/module-trial-reels"),
   "@attentionos/provider-analytics-csv": () => import("@attentionos/provider-analytics-csv"),
   "@attentionos/provider-asr-whispercpp": () => import("@attentionos/provider-asr-whispercpp"),

@@ -5,7 +5,7 @@ import type { AgentKey } from "@attentionos/core";
  * the Chief of Staff on the dais. Team order is the order work moves around the room (clockwise from the Chief).
  */
 
-export type TeamId = "research" | "planning" | "scripting" | "editing" | "publishing" | "inbox" | "stores";
+export type TeamId = "research" | "planning" | "scripting" | "editing" | "publishing" | "inbox" | "stores" | "marketing";
 
 export type RobotId =
   | "trend" | "rival" | "transcript"
@@ -14,7 +14,8 @@ export type RobotId =
   | "cutter" | "captions" | "remix"
   | "thumbs" | "scheduler" | "poster"
   | "comments" | "dm" | "leads"
-  | "storecheck" | "custmail" | "orders";
+  | "storecheck" | "custmail" | "orders"
+  | "picks" | "postideas" | "promo";
 
 export interface Team {
   id: TeamId;
@@ -41,6 +42,7 @@ export const TEAMS: readonly Team[] = [
   { id: "publishing", agent: "publisher", name: "Publishing", line: "Publishing posts it everywhere.", tint: "#a78bfa", ticket: "Post", robots: ["thumbs", "scheduler", "poster"] },
   { id: "inbox", agent: "community", name: "Inbox", line: "Inbox answers every comment and DM.", tint: "#6d7cff", ticket: "Reply", robots: ["comments", "dm", "leads"] },
   { id: "stores", agent: "store_manager", name: "Stores", line: "Stores watches your shop and answers customers.", tint: "#5b8cff", ticket: "Order", robots: ["storecheck", "custmail", "orders"] },
+  { id: "marketing", agent: "marketer", name: "Marketing", line: "Marketing picks products to push and writes the promos.", tint: "#f0a04b", ticket: "Promo", robots: ["picks", "postideas", "promo"] },
 ];
 
 export const ROBOT_NAME: Record<RobotId, string> = {
@@ -65,6 +67,9 @@ export const ROBOT_NAME: Record<RobotId, string> = {
   storecheck: "Store Check",
   custmail: "Customer Service",
   orders: "Order Lookup",
+  picks: "Product Picks",
+  postideas: "Post Ideas",
+  promo: "Promo Email",
 };
 
 export const TEAM_BY_AGENT: Record<string, Team> = Object.fromEntries(TEAMS.map((t) => [t.agent, t]));

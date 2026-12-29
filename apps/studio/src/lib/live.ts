@@ -77,4 +77,5 @@ export const AGENT_ROLES: Record<AgentKey, string> = {
   community: "Handles comments, DMs and leads",
   analyst: "Researches and measures what works",
   store_manager: "Watches your stores and answers customers",
+  marketer: "Picks products to push and writes the promos",
 };

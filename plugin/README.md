@@ -36,6 +36,7 @@ Install it from Claude Code:
 | `attention:chief-of-staff` | The owner's single point of contact. Use for the morning brief, the approvals queue, routing a free-form request to the right specialist, q… |
 | `attention:community` | Conversations. Use to triage DMs and comments (hot, warm, cold), draft replies in the owner's voice, manage keyword-to-DM automations and l… |
 | `attention:copywriter` | Words. Use to write or revise video scripts, hooks, per-platform captions, carousel copy, text posts and lead-magnet guides in the owner's … |
+| `attention:marketer` | Store marketing. Use for "what should I promote?", this week's product picks, product post ideas and the promo email draft. Picks and write… |
 | `attention:publisher` | Distribution. Use to schedule approved content, cross-post or backfill to other platforms, build tracked links and run a dry run of the wee… |
 | `attention:store-manager` | Stores and customers. Use for questions about the owner's online store (orders, sales, late shipments, $0 prices, low stock) and their cust… |
 | `attention:strategist` | Planning. Use to decide what to make and when, build the daily "Film today" brief or a batch-day plan, balance lanes and the funnel mix, an… |
@@ -52,6 +53,7 @@ Install it from Claude Code:
 | `reel-editor` | editing | Plan a vertical short (Reels, TikTok, Shorts) from an approved cut list. The Art Director writes an EditPlan from a format template, the tr… |
 | `post-mortem` | learn | Write a post-mortem for one post (breakout, flop or new best) with wins and losses at the same depth. Used by the learn.post-mortem job and… |
 | `weekly-briefing` | learn | Turn the weekly numbers into a short plain-language summary with up to three things to focus on next week. Used by the learn.weekly-briefin… |
+| `marketing-desk` | marketing | Plan the week's store marketing (which products to push, short-video post ideas, a promo email draft) and answer the owner's questions abou… |
 | `onboarding-competitor-suggestions` | onboarding | Suggest 6 to 12 real creators a business should track for outliers (by platform and tier) and up to 8 trend sources for its niche, using pu… |
 | `onboarding-interview` | onboarding | Run the live onboarding interview in Studio's setup wizard - one question at a time about the owner's customers (pains in their words), off… |
 | `onboarding-site-analysis` | onboarding | Read a business's own website and draft the first Brand Kit basics - name, one-liner, offers, results it may claim and a first ideal-custom… |

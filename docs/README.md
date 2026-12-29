@@ -46,6 +46,7 @@ Each stage of the loop is a module you can turn on or off.
 | [community](modules/community.md) | Community | Default | Keyword DMs, lead magnets, DM triage, reply drafts |
 | [ops](modules/ops.md) | Chief of Staff | Core | Morning brief, chat, approvals, quiet hours, demo mode |
 | [support](modules/support.md) | Store Manager | Opt-in | Customer email: reads it, looks up the order, saves a reply draft for you to send (never sends) |
+| [marketing](modules/marketing.md) | Marketer | Opt-in | Every Monday: picks products to push, adds post ideas to Scripts, saves a promo email draft (never posts or sends) |
 | [stores](modules/stores.md) | Store Manager | Opt-in | Evening check of your online store: orders, sales, late shipments, $0 prices, low stock (read only) |
 | [learn](modules/learn.md) | Analyst | Core | What worked, why, and what to make next |
 | [knowledge](modules/knowledge.md) | Analyst | Core | A searchable memory of your Brand Kit, posts, scripts and research, on your own machine |

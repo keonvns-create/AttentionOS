@@ -16,7 +16,7 @@ export type AgentInfo = {
   studioLink?: { href: string; label: string };
 };
 
-export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager"];
+export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager", "marketer"];
 
 export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
   chief_of_staff: {
@@ -98,6 +98,15 @@ export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
       { id: "stores.daily-check", label: "Check the store now", description: "Orders, sales, late shipments, $0 prices and low stock.", ai: false },
       { id: "support.check-inbox", label: "Check customer email now", description: "Reads new customer emails and drafts replies in your inbox.", ai: false },
     ],
+  },
+  marketer: {
+    key: "marketer",
+    name: "Marketer",
+    monogram: "Mk",
+    role: "Picks products to push and writes the promos",
+    about: "Every Monday it reads your store, picks the products worth pushing this week, adds post ideas for them to your Scripts list and saves a promo email in your Drafts. It never posts, sends or changes the store.",
+    owns: ["Weekly product picks", "Product post ideas", "Promo email drafts"],
+    jobs: [{ id: "marketing.weekly-plan", label: "Plan this week's marketing now", description: "Picks products, adds post ideas and drafts a promo email.", ai: true }],
   },
 };
 

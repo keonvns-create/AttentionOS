@@ -1,0 +1,19 @@
+{
+  "name": "@attentionos/module-marketing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Marketing desk: weekly product picks from the owner's store, post ideas for Scripts and a promo email draft. Never posts or sends.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@attentionos/core": "workspace:*",
+    "@attentionos/db": "workspace:*",
+    "zod": "^4.6.5"
+  }
+}

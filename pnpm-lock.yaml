@@ -245,6 +245,9 @@ importers:
       '@attentionos/module-learn':
         specifier: workspace:*
         version: link:../../modules/learn
+      '@attentionos/module-marketing':
+        specifier: workspace:*
+        version: link:../../modules/marketing
       '@attentionos/module-onboarding':
         specifier: workspace:*
         version: link:../../modules/onboarding
@@ -505,6 +508,18 @@ importers:
       postgres:
         specifier: ^3.4.9
         version: 3.4.9
+      zod:
+        specifier: ^4.6.5
+        version: 4.6.5
+
+  modules/marketing:
+    dependencies:
+      '@attentionos/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@attentionos/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       zod:
         specifier: ^4.6.5
         version: 4.6.5

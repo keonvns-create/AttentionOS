@@ -76,6 +76,7 @@
     "@attentionos/module-stores": "workspace:*",
     "@attentionos/module-strategy": "workspace:*",
     "@attentionos/module-support": "workspace:*",
+    "@attentionos/module-marketing": "workspace:*",
     "@attentionos/module-trial-reels": "workspace:*",
     "@attentionos/provider-analytics-csv": "workspace:*",
     "@attentionos/provider-asr-whispercpp": "workspace:*",

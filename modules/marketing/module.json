@@ -1,0 +1,15 @@
+{
+  "id": "marketing",
+  "name": "Marketing",
+  "description": "The marketing desk: every Monday it reads your store, picks the products worth pushing this week, adds post ideas for them to Scripts and saves a promo email in your Drafts. It never posts, sends or changes the store.",
+  "agent": "marketer",
+  "tier": "opt-in",
+  "level": 1,
+  "dependsOn": [],
+  "requiredProviders": ["commerce"],
+  "optionalProviders": ["mailbox", "notifier"],
+  "schedules": {
+    "marketing.weekly-plan": "17 8 * * 1"
+  },
+  "requiresAcknowledgement": []
+}
