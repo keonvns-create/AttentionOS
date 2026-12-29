@@ -1,12 +1,15 @@
-// Everything that flies, each one caused by something real: work handed to an agent, a spark from the brain when an
-// agent starts, a check back to the Chief when it finishes, a post out to the feed, a comment in to the Inbox.
-// Each packet moves itself from the shared clock, so React only mounts and unmounts them.
+// Everything that moves, each one caused by something real. Handoffs go on foot: a robot courier carries the box
+// from station to station along the belts (work handed to an agent, desk to desk, and the check back to the Chief).
+// Sparks from the brain, posts out to the feed and comments in to the Inbox still fly. Each mover places itself from
+// the shared clock, so React only mounts and unmounts them.
 
-import { memo, useEffect, useRef, type ReactNode } from "react";
+import { memo, useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { Ticket } from "./ChiefDais";
 import type { Clock } from "./clock";
 import { arcControl, bezier, type Pt } from "./iso";
-import { anchor } from "./layout";
+import { alongPath, anchor, FLOOR_Z, pathLength, WALKS, walkPath } from "./layout";
+import { iso } from "./iso";
+import { Humanoid } from "./Robot";
 import { P } from "./palette";
 import type { Flight, FlightKind } from "./types";
 
@@ -97,12 +100,68 @@ const FlightView = memo(
   (prev, next) => prev.flight.id === next.flight.id,
 );
 
+const WALK_SCALE = 1.25;
+const HIP = 1.02;
+const LEGS = (HIP * 27.7) / WALK_SCALE;
+
+/** A courier robot running a box along the floor route, facing the way it goes. */
+const WalkerView = memo(
+  function WalkerView({ flight, clock, route }: { flight: Flight; clock: Clock; route: readonly (readonly [number, number])[] }) {
+    const ref = useRef<SVGGElement>(null);
+    const body = useRef<SVGGElement>(null);
+    const total = pathLength(route);
+    const start = iso(route[0]![0], route[0]![1], FLOOR_Z + HIP);
+
+    useEffect(() => {
+      const draw = (t: number) => {
+        const p = clamp01((t - flight.start) / flight.dur);
+        const { at, dir } = alongPath(route, total * p);
+        const [x, y] = iso(at[0], at[1], FLOOR_Z + HIP);
+        ref.current?.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
+        const sx = dir[0] - dir[1];
+        body.current?.setAttribute("transform", `scale(${sx < -0.01 ? -WALK_SCALE : WALK_SCALE} ${WALK_SCALE})`);
+        if (ref.current) ref.current.style.opacity = String(Math.min(1, p / 0.06, (1 - p) / 0.06));
+      };
+      draw(clock.now());
+      return clock.subscribe(draw);
+      // A walk never changes once it has started, so this runs once.
+    }, []);
+
+    const label = flight.kind === "job" ? flight.label : flight.kind === "done" ? "Done" : undefined;
+    return (
+      <g ref={ref} transform={`translate(${start[0]} ${start[1]})`} pointerEvents="none" style={{ opacity: 0 }}>
+        <ellipse cx={0} cy={LEGS * WALK_SCALE + 1} rx={9} ry={3.6} fill="#000" opacity={0.35} />
+        <g ref={body} transform={`scale(${WALK_SCALE})`}>
+          <g className="bot st-work bot-walk" style={{ "--tint": flight.tint } as CSSProperties}>
+            <Humanoid body={P.body} shade={P.bodyShade} chief={false} legs={LEGS} />
+            <g className="bot-cargo">
+              <rect x={-5.6} y={-13.4} width={11.2} height={8.4} rx={1} fill={flight.kind === "done" ? "#fff" : flight.tint} stroke="#0c0d10" strokeWidth={0.6} />
+              <rect x={-5.6} y={-10.2} width={11.2} height={1.6} fill="#0c0d10" opacity={0.35} />
+              {flight.kind === "done" ? <path d="M-2.6,-9.2 L-0.8,-7.4 L2.8,-11" fill="none" stroke={P.magenta} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" /> : null}
+            </g>
+          </g>
+        </g>
+        {label ? (
+          <g transform="translate(0 -66)">
+            <rect x={-(label.length * 2.9 + 8)} y={-7} width={label.length * 5.8 + 16} height={14} rx={7} fill="#0c0d10" stroke={flight.tint} strokeWidth={1} />
+            <text x={0} y={3.2} fontSize={8} fontWeight={700} fill="#fff" textAnchor="middle">
+              {label}
+            </text>
+          </g>
+        ) : null}
+      </g>
+    );
+  },
+  (prev, next) => prev.flight.id === next.flight.id,
+);
+
 export function Flights({ flights, clock }: { flights: readonly Flight[]; clock: Clock }) {
   return (
     <g>
-      {flights.map((f) => (
-        <FlightView key={f.id} flight={f} clock={clock} />
-      ))}
+      {flights.map((f) => {
+        const route = WALKS.includes(f.kind) ? walkPath(f.from, f.to) : null;
+        return route ? <WalkerView key={f.id} flight={f} clock={clock} route={route} /> : <FlightView key={f.id} flight={f} clock={clock} />;
+      })}
     </g>
   );
 }

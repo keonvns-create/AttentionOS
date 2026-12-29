@@ -9,7 +9,7 @@ import { useLive } from "@/lib/use-live";
 import { humanLabel } from "@/components/shell/format";
 import { TEAM_BY_AGENT, TEAMS, type RobotId, type TeamId } from "./cast";
 import { createClock } from "./clock";
-import { WALL_PHONES, type Place } from "./layout";
+import { WALKS, WALL_PHONES, walkMs, walkPath, type Place } from "./layout";
 import { P } from "./palette";
 import type { DeskLive, DeskStatus, Desks, Flight, FlightKind, TeamLive } from "./types";
 
@@ -81,7 +81,8 @@ export function useLiveRoom(still: boolean): LiveRoom {
         opts.onLand?.();
         return;
       }
-      const dur = opts.dur ?? (kind === "read" || kind === "scan" ? SPARK : FLY);
+      const route = WALKS.includes(kind) ? walkPath(from, to) : null;
+      const dur = opts.dur ?? (route ? walkMs(route) : kind === "read" || kind === "scan" ? SPARK : FLY);
       const f: Flight = { id: `f${++seq.current}`, kind, from, to, start: clock.now(), dur, tint: opts.tint ?? P.pink, label: opts.label, phone: opts.phone };
       setFlights((prev) => [...prev, f]);
       setTick((n) => n + 1);

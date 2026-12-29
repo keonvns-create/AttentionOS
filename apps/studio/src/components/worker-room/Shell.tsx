@@ -1,5 +1,6 @@
-// The floor: slab, light pools, the lines that plug every team into the Brand Brain, and one raised pad per team
-// with its name painted on it. A team's floor line lights up and flows only while its agent is working.
+// The factory floor: concrete slab with a tile grid, light pools, the conveyor belts that run from every station bay
+// to the Brand Brain, and one raised bay per team edged in safety paint with its name painted on it. A team's belt
+// runs, carrying boxes in the team's colour, only while its agent is working.
 
 import { memo } from "react";
 import type { AgentState } from "@/lib/live";
@@ -22,10 +23,12 @@ function Link({ id, state }: { id: LinkId; state: AgentState }) {
   const on = state === "working";
   return (
     <g className={`wr-link wr-link-${state}`}>
-      <path d={d} stroke="#2a1840" strokeWidth={7} />
-      <path d={d} stroke={tint} strokeWidth={on ? 2.4 : 1.6} className="wr-link-line" />
-      {on ? <path d={d} stroke="#fff" strokeWidth={2.2} className="wr-flow" /> : null}
-      <rect x={ex * S - 5} y={ey * S - 5} width={10} height={10} rx={2} fill={tint} className="wr-link-end" />
+      <path d={d} stroke={P.rail} strokeWidth={13} strokeLinecap="butt" />
+      <path d={d} stroke={tint} strokeWidth={13} opacity={on ? 0.55 : 0.2} className="wr-link-line" strokeLinecap="butt" />
+      <path d={d} stroke={P.belt} strokeWidth={10} strokeLinecap="butt" />
+      <path d={d} stroke="#3a3f4b" strokeWidth={10} className="wr-belt-rollers" strokeLinecap="butt" />
+      <path d={d} stroke={tint} strokeWidth={6} className="wr-belt-boxes" strokeLinecap="butt" />
+      <rect x={ex * S - 6} y={ey * S - 6} width={12} height={12} rx={1.5} fill={tint} className="wr-link-end" />
     </g>
   );
 }
@@ -49,6 +52,8 @@ function Pad({ team, state }: { team: TeamId; state: AgentState }) {
       ))}
       <path d={poly(top)} fill={P.pad} />
       <path d={poly(top)} fill="none" stroke={tint} strokeWidth={6} strokeLinejoin="round" className="wr-pad-glow" />
+      <path d={poly(top)} fill="none" stroke="#111216" strokeWidth={4} strokeLinejoin="round" />
+      <path d={poly(top)} fill="none" stroke={P.hazard} strokeWidth={4} strokeDasharray="5 5" strokeLinejoin="round" opacity={0.85} />
       <path d={poly(top)} fill="none" stroke={tint} strokeWidth={1.2} strokeLinejoin="round" className="wr-pad-edge" />
       <g transform={floorPlane(PAD_H)}>
         <text
@@ -74,7 +79,7 @@ export const Shell = memo(function Shell({ states, chief }: { states: Record<Tea
   const [cx] = iso(CORE.x, CORE.y);
   return (
     <g>
-      <ellipse cx={cx} cy={iso(W, D)[1] - 40} rx={W * S * 1.02} ry={W * S * 0.5} fill="url(#wr-glow-violet)" opacity={0.55} />
+      <ellipse cx={cx} cy={iso(W, D)[1] - 40} rx={W * S * 1.02} ry={W * S * 0.5} fill="url(#wr-glow-violet)" opacity={0.22} />
       <path d={slab.left} fill={P.slab} />
       <path d={slab.right} fill="#060409" />
       <path d={poly([iso(0, D, 0), iso(W, D, 0), iso(W, D, -0.1), iso(0, D, -0.1)])} fill={P.magenta} opacity={0.85} />
@@ -83,7 +88,13 @@ export const Shell = memo(function Shell({ states, chief }: { states: Record<Tea
       <g transform={floorPlane(0)}>
         <circle cx={CORE.x * S} cy={CORE.y * S} r={14 * S} fill="url(#wr-glow-room)" />
         <circle cx={CHIEF.x * S} cy={CHIEF.y * S} r={6.5 * S} fill="url(#wr-glow-room)" />
-        <rect x={0.5 * S} y={0.5 * S} width={(W - 1) * S} height={(D - 1) * S} fill="none" stroke={P.floorEdge} strokeWidth={1.4} />
+        {Array.from({ length: Math.floor(W / 4) }, (_, i) => (
+          <line key={`gx${i}`} x1={(i + 1) * 4 * S} y1={0} x2={(i + 1) * 4 * S} y2={D * S} stroke="#1c1f26" strokeWidth={1} />
+        ))}
+        {Array.from({ length: Math.floor(D / 4) }, (_, i) => (
+          <line key={`gy${i}`} x1={0} y1={(i + 1) * 4 * S} x2={W * S} y2={(i + 1) * 4 * S} stroke="#1c1f26" strokeWidth={1} />
+        ))}
+        <rect x={0.5 * S} y={0.5 * S} width={(W - 1) * S} height={(D - 1) * S} fill="none" stroke={P.hazard} strokeWidth={2} strokeDasharray="10 10" opacity={0.5} />
         <circle cx={CORE.x * S} cy={CORE.y * S} r={3.6 * S} fill="none" stroke={P.magenta} strokeWidth={1.1} opacity={0.55} />
         <circle cx={CORE.x * S} cy={CORE.y * S} r={4.3 * S} fill="none" stroke={P.violet} strokeWidth={0.8} opacity={0.4} strokeDasharray="3 9" className="wr-core-orbit" />
       </g>

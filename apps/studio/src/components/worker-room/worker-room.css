@@ -631,19 +631,19 @@
 }
 
 .wr .bot-eye {
-  fill: #5d4d86;
+  fill: #3b4352;
 }
 
 .wr .bot-ear {
-  fill: #54449a;
+  fill: #3a404c;
 }
 
 .wr .bot-orb {
-  fill: #3e2f5c;
+  fill: #3a404c;
 }
 
 .wr .bot-chest {
-  fill: #2e2252;
+  fill: #2a2f39;
 }
 
 .wr .bot-halo {
@@ -682,16 +682,16 @@
 
 @keyframes wr-bot-breathe {
   from {
-    fill: #2e2252;
+    fill: #2a2f39;
   }
   to {
-    fill: #5a3f9a;
+    fill: #56607a;
   }
 }
 
 /* Working: eyes and antenna lit, hands tapping, a blink and a nod. */
 .wr .bot.st-work .bot-eye {
-  fill: #c08bff;
+  fill: var(--tint, #c08bff);
 }
 
 .wr .bot.st-work .bot-ear,
@@ -1307,4 +1307,85 @@
 .wr.is-still *::after {
   animation: none !important;
   transition: none !important;
+}
+
+/* ---------- Factory: walking couriers and conveyor belts ---------- */
+
+.wr .bot-walk .bot-leg.l {
+  animation: wr-stride 0.42s ease-in-out infinite alternate;
+}
+
+.wr .bot-walk .bot-leg.r {
+  animation: wr-stride 0.42s ease-in-out infinite alternate-reverse;
+}
+
+.wr .bot-walk .bot-arm.l {
+  transform-origin: -8px -16px;
+  animation: wr-swing 0.42s ease-in-out infinite alternate-reverse;
+}
+
+.wr .bot-walk .bot-lean {
+  animation: wr-bob 0.21s ease-in-out infinite alternate;
+}
+
+.wr .bot-walk .bot-eye {
+  fill: var(--tint, #c08bff);
+}
+
+@keyframes wr-stride {
+  from {
+    transform: rotate(-16deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes wr-swing {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(14deg);
+  }
+}
+
+@keyframes wr-bob {
+  to {
+    transform: translateY(-1.1px);
+  }
+}
+
+.wr .wr-belt-rollers {
+  stroke-dasharray: 1.4 7;
+}
+
+.wr .wr-link-working .wr-belt-rollers,
+.wr .wr-link-working .wr-belt-boxes {
+  animation: wr-belt 1.1s linear infinite;
+}
+
+.wr .wr-belt-boxes {
+  stroke-dasharray: 7 31;
+  opacity: 0;
+}
+
+.wr .wr-link-working .wr-belt-boxes {
+  opacity: 1;
+}
+
+@keyframes wr-belt {
+  to {
+    stroke-dashoffset: -38;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wr .bot-walk .bot-leg,
+  .wr .bot-walk .bot-arm,
+  .wr .bot-walk .bot-lean,
+  .wr .wr-belt-rollers,
+  .wr .wr-belt-boxes {
+    animation: none !important;
+  }
 }

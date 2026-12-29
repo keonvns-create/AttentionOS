@@ -11,14 +11,15 @@ import { P } from "./palette";
 import { Robot, type Dir } from "./Robot";
 import type { DeskStatus } from "./types";
 
-const SEAT_Z = CHIEF.z + 0.55;
+/** The Chief stands on its platform: hips here, feet on the platform. */
+const SEAT_Z = CHIEF.z + 1.0;
 
 function Console() {
   return (
     <g>
-      <Box b={[7.2, 4.3, CHIEF.z, 0.7, 2.9, 0.95]} color="#2a1c46" edge={P.pink} />
-      <Box b={[4.3, 7.2, CHIEF.z, 3.6, 0.7, 0.95]} color="#2a1c46" edge={P.pink} />
-      <g transform={floorPlane(CHIEF.z + 0.95)}>
+      <Box b={[7.2, 4.3, CHIEF.z, 0.7, 2.9, 1.3]} color="#2a2340" edge={P.pink} />
+      <Box b={[4.3, 7.2, CHIEF.z, 3.6, 0.7, 1.3]} color="#2a2340" edge={P.pink} />
+      <g transform={floorPlane(CHIEF.z + 1.3)}>
         <rect x={4.6 * S} y={7.35 * S} width={2.4 * S} height={0.4 * S} rx={2} className="wr-console-glow" />
         <rect x={7.35 * S} y={4.6 * S} width={0.4 * S} height={2.4 * S} rx={2} className="wr-console-glow" />
       </g>
@@ -71,9 +72,9 @@ export const ChiefDais = memo(function ChiefDais({ status, dir, ticket, tint, of
         <circle cx={CHIEF.x * S} cy={CHIEF.y * S} r={2.3 * S} fill="url(#wr-glow-floor)" className="wr-chief-pool" />
         <circle cx={CHIEF.x * S} cy={CHIEF.y * S} r={1.5 * S} fill="none" stroke={P.pink} strokeWidth={1.2} strokeDasharray="4 6" className="wr-chief-spin" />
       </g>
-      <Mark cx={hx} cy={hy - 191} r={13} />
-      <Box b={[CHIEF.x - 0.5, CHIEF.y - 0.5, CHIEF.z, 1, 1, 0.55]} color="#3a2862" edge={P.pink} />
-      <Robot x={CHIEF.x} y={CHIEF.y} z={SEAT_Z} scale={CHIEF_SCALE} status={status} dir={dir} tint={P.pink} chief />
+      <Mark cx={hx} cy={hy - 175} r={13} />
+      <Box b={[CHIEF.x - 0.6, CHIEF.y - 0.6, CHIEF.z, 1.2, 1.2, 0.06]} color="#2a2340" edge={P.pink} />
+      <Robot x={CHIEF.x} y={CHIEF.y} z={SEAT_Z} floor={CHIEF.z + 0.06} scale={CHIEF_SCALE} status={status} dir={dir} tint={P.pink} chief />
       <Console />
       {ticket ? (
         <g key={ticket.key} transform={`translate(${kx} ${ky})`}>
@@ -82,7 +83,7 @@ export const ChiefDais = memo(function ChiefDais({ status, dir, ticket, tint, of
           </g>
         </g>
       ) : null}
-      <g transform={`translate(${hx} ${hy - 143})`}>
+      <g transform={`translate(${hx} ${hy - 128})`}>
         <rect x={-tagW / 2} y={-8.5} width={tagW} height={17} rx={8.5} fill="#0b0712" stroke={P.pink} strokeWidth={1.1} />
         <path d="M-4.4,2.6 l1.2,-4.8 l2,2.7 l1.2,-3.8 l1.2,3.8 l2,-2.7 l1.2,4.8 Z" fill={P.pink} transform={`translate(${-tagW / 2 + 11} 0.3)`} />
         <text x={6} y={3.2} textAnchor="middle" fontSize={8.8} fontWeight={650} fill={P.ink}>

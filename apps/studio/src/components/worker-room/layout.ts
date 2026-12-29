@@ -2,6 +2,7 @@
 
 import { TEAMS, type RobotId, type TeamId } from "./cast";
 import { bounds, iso, type Pt } from "./iso";
+import type { FlightKind } from "./types";
 
 export const W = 44;
 export const D = 40;
@@ -11,9 +12,11 @@ export const SLAB = 0.6;
 /** Row direction. "x" rows run to the lower right, "y" rows run to the lower left. */
 export type Orient = "x" | "y";
 
-export const DESK = { half: 1.15, depth: 0.5, top: 0.82 };
-export const SEAT = { back: 1.15, z: 0.45 };
-export const SCREEN = { back: 2.0, half: 1.3, z0: 2.3, z1: 3.94 };
+export const DESK = { half: 1.15, depth: 0.5, top: 1.42 };
+/** Where the robot stands: `z` is its hip height (it stands on the pad, at FLOOR_Z). */
+export const SEAT = { back: 1.15, z: 1.12 };
+export const FLOOR_Z = 0.14;
+export const SCREEN = { back: 2.0, half: 1.3, z0: 3.05, z1: 4.69 };
 export const ROBOT_SCALE = 1.5;
 export const CHIEF_SCALE = 2.3;
 
@@ -133,7 +136,7 @@ export type Place = RobotId | "chief" | "core" | "wallL" | "wallR";
 export function headPoint(id: RobotId): Pt {
   const s = SPOTS[id];
   const [x, y] = world(s, 0, -SEAT.back);
-  return iso(x, y, 3.25);
+  return iso(x, y, 3.9);
 }
 
 /** Where a packet starts or lands. `phone` picks the wall phone. */
@@ -202,3 +205,62 @@ export const FRAMES: Record<StopId, Rect> = {
   sports: rowRect("sports"),
   feed: bounds([iso(0, phoneStart(0) - 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, PHONE.z0 - 0.5), iso(0, phoneStart(0) - 0.4, PHONE.z0 - 0.5)], 8),
 };
+
+// ---------- Walking couriers ----------
+
+/** Handoffs a robot carries on foot, every time. */
+export const WALKS: readonly FlightKind[] = ["job", "pass", "done"];
+
+type Floor = readonly [number, number];
+
+/** Where a robot stands at its station. */
+export const standPoint = (id: RobotId): Floor => world(SPOTS[id], 0, -SEAT.back);
+
+/** From a place to the Brand Brain along the floor: off the station, down its belt. Null for places nobody walks to. */
+function toCore(place: Place): Floor[] | null {
+  if (place === "chief") return [[CHIEF.x + 1.2, CHIEF.y + 1.2], ...[...CHIEF_LINK].reverse()];
+  if (place === "core" || place === "wallL" || place === "wallR") return null;
+  const link = ROWS[SPOTS[place].team].link;
+  return [standPoint(place), ...[...link].reverse()];
+}
+
+/**
+ * The route a courier walks from one place to another, in floor tiles: within a team straight along the row, between
+ * teams down one belt to the Brand Brain and up the other. Null when either end isn't on the floor (the wall phones).
+ */
+export function walkPath(from: Place, to: Place): Floor[] | null {
+  if (from !== "chief" && to !== "chief" && from !== "core" && to !== "core" && from !== "wallL" && from !== "wallR" && to !== "wallL" && to !== "wallR" && SPOTS[from].team === SPOTS[to].team)
+    return [standPoint(from), standPoint(to)];
+  const a = toCore(from);
+  const b = toCore(to);
+  if (!a || !b) return null;
+  return [...a, ...[...b].reverse()];
+}
+
+export function pathLength(pts: readonly Floor[]): number {
+  let n = 0;
+  for (let i = 1; i < pts.length; i++) n += Math.hypot(pts[i]![0] - pts[i - 1]![0], pts[i]![1] - pts[i - 1]![1]);
+  return n;
+}
+
+/** The point `d` tiles along a route, and which way it's heading there. */
+export function alongPath(pts: readonly Floor[], d: number): { at: Floor; dir: Floor } {
+  let left = Math.max(0, d);
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1]!;
+    const b = pts[i]!;
+    const seg = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (left <= seg || i === pts.length - 1) {
+      const t = seg ? Math.min(1, left / seg) : 1;
+      return { at: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir: [b[0] - a[0], b[1] - a[1]] };
+    }
+    left -= seg;
+  }
+  const last = pts[pts.length - 1]!;
+  return { at: last, dir: [1, 0] };
+}
+
+/** How long a walk takes: a brisk run, so handoffs don't hold up the room. */
+export function walkMs(pts: readonly Floor[]): number {
+  return Math.round(Math.min(6500, Math.max(1100, 500 + pathLength(pts) * 140)));
+}

@@ -1,11 +1,11 @@
-// One robot's station: a screen on a post, the robot on its stool and the desk in front. Drawn back to front so the
-// desk covers the robot's seat. The screen plays its little story only while the real agent is working.
+// One robot's work station: a screen on a post, the robot standing on its floor plate and the console in front. Drawn
+// back to front so the console covers the robot's legs. The screen plays its little story only while the real agent is working.
 
 import { memo, type CSSProperties } from "react";
 import type { RobotId } from "./cast";
 import { Box, type BoxArgs } from "./Box";
 import { floorPlane, iso, planeX, planeY, S, Z } from "./iso";
-import { DESK, ROBOT_SCALE, SCREEN, SEAT, world, type Spot } from "./layout";
+import { DESK, FLOOR_Z, ROBOT_SCALE, SCREEN, SEAT, world, type Spot } from "./layout";
 import { P } from "./palette";
 import { Robot, type Dir } from "./Robot";
 import { SCENES } from "./screens";
@@ -78,7 +78,7 @@ function Desk({ spot, tint }: { spot: Spot; tint: string }) {
     <g>
       <Box b={local(spot, -half + 0.12, -depth + 0.1, 0, 0.16, depth * 2 - 0.2, top - 0.08)} color={P.metal} />
       <Box b={local(spot, half - 0.28, -depth + 0.1, 0, 0.16, depth * 2 - 0.2, top - 0.08)} color={P.metal} />
-      <Box b={local(spot, -half, -depth, top - 0.1, half * 2, depth * 2, 0.1)} color={P.deskTop} edge="#4a3870" />
+      <Box b={local(spot, -half, -depth, top - 0.1, half * 2, depth * 2, 0.1)} color={P.deskTop} edge={P.metalHi} />
       <g transform={floorPlane(top)}>
         <rect x={kx * S - (spot.orient === "x" ? 14 : 5)} y={ky * S - (spot.orient === "x" ? 5 : 14)} width={spot.orient === "x" ? 28 : 10} height={spot.orient === "x" ? 10 : 28} rx={2} className="desk-keys" />
       </g>
@@ -101,10 +101,10 @@ export const Station = memo(function Station({ spot, name, tint, status, cycle, 
       <Box b={[px - 0.3, py - 0.3, 0.14, 0.6, 0.6, 0.08]} color={P.metal} />
       <Box b={[px - 0.07, py - 0.07, 0.2, 0.14, 0.14, SCREEN.z0 - 0.2]} color={P.metalHi} />
       <Screen spot={spot} name={name} tint={tint} status={status} cycle={cycle} />
-      <Box b={[sx - 0.34, sy - 0.34, 0.14, 0.68, 0.68, SEAT.z - 0.14]} color={P.metal} edge="#4a3870" />
-      <Robot x={sx} y={sy} z={SEAT.z} scale={ROBOT_SCALE} status={status} dir={dir} tint={tint} breath={breath} />
+      <Box b={[sx - 0.42, sy - 0.42, FLOOR_Z, 0.84, 0.84, 0.05]} color={P.metal} edge={P.hazard} />
+      <Robot x={sx} y={sy} z={SEAT.z} floor={FLOOR_Z + 0.05} scale={ROBOT_SCALE} status={status} dir={dir} tint={tint} breath={breath} />
       <Desk spot={spot} tint={tint} />
-      <rect x={hx - 42} y={hy - 132} width={84} height={150} fill="transparent" className="wr-hit" />
+      <rect x={hx - 42} y={hy - 156} width={84} height={174} fill="transparent" className="wr-hit" />
     </g>
   );
 });
