@@ -1,0 +1,54 @@
+<!doctype html><html><head><style>html,body{margin:0;background:transparent}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { buildRobot, materials, applyPose } from "./robot.js";
+import * as ANIM from "./anim.js";
+const q = new URLSearchParams(location.search);
+const FW = 200, FH = 300, P = 130, FEET = 270;
+const frames = +(q.get("frames") || 12);
+const anim = ANIM[q.get("anim") || "idle"];
+const yaw = +(q.get("yaw") || 45) * Math.PI / 180;
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setSize(FW, FH); renderer.setPixelRatio(1);
+renderer.setClearColor(0x000000, 0);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.6;
+const key = new THREE.DirectionalLight(0xfff1dd, 2.3); key.position.set(0.5, 4.2, 1.6); key.castShadow = true;
+key.shadow.mapSize.set(1024, 1024); Object.assign(key.shadow.camera, { left: -1.2, right: 1.2, top: 2.4, bottom: -0.6 }); key.shadow.bias = -0.0006;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0xffa24a, 1.4); rim.position.set(-2, 1.8, -2.2); scene.add(rim);
+const fill = new THREE.DirectionalLight(0x8fb4ff, 0.55); fill.position.set(2, 1, 1); scene.add(fill);
+const shadow = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: 0.4 }));
+shadow.rotation.x = -Math.PI / 2; shadow.receiveShadow = true; scene.add(shadow);
+const M = materials(0xbfe6ff);
+const { root, joints } = buildRobot(M, { face: "mirror" });
+root.rotation.y = yaw;
+scene.add(root);
+// The factory's view: 30 degrees down, looking along the floor diagonal.
+const cam = new THREE.OrthographicCamera(-FW / 2 / P, FW / 2 / P, FH / 2 / P, -FH / 2 / P, 0.1, 30);
+const el = Math.PI / 6;
+const c = (FEET - FH / 2) / (P * Math.cos(el));
+const d = 10;
+cam.position.set(Math.cos(el) / Math.SQRT2 * d, c + Math.sin(el) * d, Math.cos(el) / Math.SQRT2 * d);
+cam.lookAt(0, c, 0);
+const sheet = document.createElement("canvas");
+sheet.width = FW * frames; sheet.height = FH;
+const ctx = sheet.getContext("2d");
+for (let i = 0; i < frames; i++) {
+  const { pose, y } = anim(i / frames);
+  applyPose(joints, pose);
+  root.position.y = y;
+  renderer.render(scene, cam);
+  ctx.drawImage(renderer.domElement, i * FW, 0);
+}
+window.SHEET = sheet.toDataURL("image/png");
+document.title = "done";
+</script></body></html>

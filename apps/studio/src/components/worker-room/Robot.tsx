@@ -73,7 +73,7 @@ function Timeline() {
     return `M${x.toFixed(2)},${(-3.9 - h).toFixed(2)} L${x.toFixed(2)},${(-3.9 + h).toFixed(2)}`;
   }).join(" ");
   return (
-    <g className="bot-timeline" transform="skewY(-8)">
+    <g className="bot-timeline" transform="translate(0 6) skewY(-8)">
       <rect x={-9.4} y={-10.4} width={18.8} height={9.2} rx={1.2} fill="#0b1020" fillOpacity={0.82} stroke="#7fd3ff" strokeWidth={0.6} />
       <path d="M-8.4,-9.4 L8.4,-9.4" stroke="#7fd3ff" strokeWidth={0.4} strokeDasharray="0.4 0.9" opacity={0.7} />
       <rect x={-8.2} y={-8.6} width={4.4} height={1.3} rx={0.4} fill="#8b6cff" />
@@ -147,16 +147,52 @@ export function Humanoid({ body, shade, chief, legs }: { body: string; shade: st
   );
 }
 
+/** Where the robot art lives: sprite sheets rendered from the 3D robot (scripts/robot-sprites), 12 frames each. */
+export const ROBOT_ART = "/robots";
+export type Sheet = "idle" | "work" | "walk-down" | "walk-up";
+const FRAMES = 12;
+/** One frame, in drawing units; the art is rendered at twice this. Feet sit at (FEET_X, FEET_Y). */
+const FRAME_W = 100;
+const FRAME_H = 150;
+const FEET_X = 50;
+const FEET_Y = 135;
+/** Height of the robot's head top and hands above its feet, in drawing units at scale 1. */
+export const SPRITE_HEAD = 104;
+export const SPRITE_HANDS = 52;
+
+/** One looping animation of the 3D robot, feet at the origin. */
+export function Sprite({ sheet, scale = 1, flip = false, dur }: { sheet: Sheet; scale?: number; flip?: boolean; dur: number }) {
+  return (
+    <g transform={`scale(${flip ? -scale : scale} ${scale}) translate(${-FEET_X} ${-FEET_Y})`}>
+      <svg x={0} y={0} width={FRAME_W} height={FRAME_H} viewBox={`0 0 ${FRAME_W * 2} ${FRAME_H * 2}`} overflow="hidden">
+        <image href={`${ROBOT_ART}/${sheet}.png`} x={0} y={0} width={FRAME_W * 2 * FRAMES} height={FRAME_H * 2} className="bot-sprite" style={{ animationDuration: `${dur}s` }} />
+      </svg>
+    </g>
+  );
+}
+
 /** A robot standing at its station. (x, y, z) is the hip point; legs reach down to `floor` (z). */
 export const Robot = memo(function Robot({
   x, y, z, scale, status, dir, tint, chief = false, breath = 0, floor,
 }: { x: number; y: number; z: number; scale: number; status: DeskStatus; dir: Dir; tint: string; chief?: boolean; breath?: number; floor?: number }) {
-  const [sx, sy] = iso(x, y, z);
-  const legs = floor === undefined ? 0 : ((z - floor) * Z) / scale;
+  const [fx, fy] = iso(x, y, floor ?? z - 1);
+  const k = (scale / 2.05) * 1.1;
+  const working = status === "work" || status === "send";
   return (
-    <g transform={`translate(${sx.toFixed(2)} ${sy.toFixed(2)}) scale(${scale})`}>
+    <g transform={`translate(${fx.toFixed(2)} ${fy.toFixed(2)})`}>
       <g className={`bot st-${status} dir-${dir}${chief ? " is-chief" : ""}`} style={{ "--tint": tint, "--breath": `${-breath}s` } as CSSProperties}>
-        <Humanoid body={chief ? "#fbf8ff" : P.body} shade={chief ? "#d9cdf7" : P.bodyShade} chief={chief} legs={legs} />
+        <g className="bot-body" style={{ animationDelay: `${-breath}s` }}>
+          <Sprite sheet={working ? "work" : "idle"} scale={k} dur={working ? 1.6 : 4.2} />
+        </g>
+        <g transform={`translate(0 ${(-SPRITE_HANDS * k).toFixed(1)}) scale(${(k * 1.3).toFixed(2)})`}>{!chief && <Timeline />}</g>
+        <g transform={`translate(0 ${(-SPRITE_HEAD * k).toFixed(1)}) scale(${(k * 1.6).toFixed(2)})`}>
+          <g className="bot-globe">
+            <circle cx={0} cy={-6} r={6.5} fill="url(#wr-orb-glow)" />
+            <circle cx={0} cy={-6} r={3.6} fill="url(#wr-orb)" />
+            <path d="M-2.4,-7 Q0,-9.6 2.6,-6.2" stroke="#fff" strokeWidth={0.7} fill="none" opacity={0.7} strokeLinecap="round" />
+          </g>
+          {chief && <ellipse className="bot-crown" cx={0} cy={-2} rx={9} ry={2.4} fill="none" stroke={P.pink} strokeWidth={1.3} />}
+        </g>
       </g>
     </g>
   );

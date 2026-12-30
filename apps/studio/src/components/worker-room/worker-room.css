@@ -1448,3 +1448,24 @@
     animation: none;
   }
 }
+
+/* The 3D robot's sprite sheets: twelve frames stepped across, looping. */
+.wr .bot-sprite {
+  transform-box: fill-box;
+  animation-name: wr-sprite;
+  animation-timing-function: steps(12);
+  animation-iteration-count: infinite;
+}
+@keyframes wr-sprite {
+  to { transform: translateX(-100%); }
+}
+.wr .bot.st-off .bot-sprite,
+.wr .is-off .bot-sprite {
+  animation-play-state: paused;
+  filter: grayscale(0.6) brightness(0.7);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wr .bot-sprite {
+    animation: none;
+  }
+}

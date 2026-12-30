@@ -9,7 +9,7 @@ import type { Clock } from "./clock";
 import { arcControl, bezier, type Pt } from "./iso";
 import { alongPath, anchor, FLOOR_Z, pathLength, WALKS, walkPath } from "./layout";
 import { iso } from "./iso";
-import { Humanoid } from "./Robot";
+import { Sprite, SPRITE_HANDS, SPRITE_HEAD } from "./Robot";
 import { P } from "./palette";
 import type { Flight, FlightKind } from "./types";
 
@@ -100,26 +100,35 @@ const FlightView = memo(
   (prev, next) => prev.flight.id === next.flight.id,
 );
 
-const WALK_SCALE = 1.75;
-const HIP = 1.6;
-const LEGS = (HIP * 27.7) / WALK_SCALE;
+const WALK_SCALE = 1.1;
 
 /** A courier robot running a box along the floor route, facing the way it goes. */
 const WalkerView = memo(
   function WalkerView({ flight, clock, route }: { flight: Flight; clock: Clock; route: readonly (readonly [number, number])[] }) {
     const ref = useRef<SVGGElement>(null);
-    const body = useRef<SVGGElement>(null);
+    const down = useRef<SVGGElement>(null);
+    const up = useRef<SVGGElement>(null);
     const total = pathLength(route);
-    const start = iso(route[0]![0], route[0]![1], FLOOR_Z + HIP);
+    const start = iso(route[0]![0], route[0]![1], FLOOR_Z);
 
     useEffect(() => {
       const draw = (t: number) => {
         const p = clamp01((t - flight.start) / flight.dur);
         const { at, dir } = alongPath(route, total * p);
-        const [x, y] = iso(at[0], at[1], FLOOR_Z + HIP);
+        const [x, y] = iso(at[0], at[1], FLOOR_Z);
         ref.current?.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-        const sx = dir[0] - dir[1];
-        body.current?.setAttribute("transform", `scale(${sx < -0.01 ? -WALK_SCALE : WALK_SCALE} ${WALK_SCALE})`);
+        // On screen: right if x grows faster than y, down (toward the viewer) if their sum grows.
+        const right = dir[0] - dir[1] >= 0;
+        const toward = dir[0] + dir[1] >= 0;
+        // The "down" art walks toward the lower right, the "up" art toward the upper right; mirror for the left.
+        const flip = toward ? !right : right ? false : true;
+        const show = toward ? down.current : up.current;
+        const hide = toward ? up.current : down.current;
+        if (show) {
+          show.style.display = "";
+          show.setAttribute("transform", flip ? "scale(-1 1)" : "");
+        }
+        if (hide) hide.style.display = "none";
         if (ref.current) ref.current.style.opacity = String(Math.min(1, p / 0.06, (1 - p) / 0.06));
       };
       draw(clock.now());
@@ -128,21 +137,24 @@ const WalkerView = memo(
     }, []);
 
     const label = flight.kind === "job" ? flight.label : flight.kind === "done" ? "Done" : undefined;
+    const k = WALK_SCALE;
     return (
       <g ref={ref} transform={`translate(${start[0]} ${start[1]})`} pointerEvents="none" style={{ opacity: 0 }}>
-        <ellipse cx={0} cy={LEGS * WALK_SCALE + 1} rx={9} ry={3.6} fill="#000" opacity={0.35} />
-        <g ref={body} transform={`scale(${WALK_SCALE})`}>
-          <g className="bot st-work bot-walk" style={{ "--tint": flight.tint } as CSSProperties}>
-            <Humanoid body={P.body} shade={P.bodyShade} chief={false} legs={LEGS} />
-            <g className="bot-cargo">
-              <rect x={-3.8} y={-17.6} width={7.6} height={12.4} rx={1.4} fill="#0c0d10" stroke="#3b404b" strokeWidth={0.6} />
-              <rect x={-2.9} y={-16.6} width={5.8} height={8.6} rx={0.7} fill={flight.kind === "done" ? "#fff" : flight.tint} />
-              {flight.kind === "done" ? <path d="M-1.8,-12.4 L-0.5,-11.1 L2,-13.8" fill="none" stroke={P.magenta} strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" /> : <path d="M-0.9,-13.6 L1.3,-12.3 L-0.9,-11 Z" fill="#fff" opacity={0.85} />}
-            </g>
+        <g className="bot st-work bot-walk" style={{ "--tint": flight.tint } as CSSProperties}>
+          <g ref={down}>
+            <Sprite sheet="walk-down" scale={k} dur={0.9} />
+          </g>
+          <g ref={up} style={{ display: "none" }}>
+            <Sprite sheet="walk-up" scale={k} dur={0.9} />
+          </g>
+          <g className="bot-cargo" transform={`translate(0 ${(-SPRITE_HANDS * k).toFixed(1)}) scale(1.6)`}>
+            <rect x={-3.8} y={-6.2} width={7.6} height={12.4} rx={1.4} fill="#0c0d10" stroke="#3b404b" strokeWidth={0.6} />
+            <rect x={-2.9} y={-5.2} width={5.8} height={8.6} rx={0.7} fill={flight.kind === "done" ? "#fff" : flight.tint} />
+            {flight.kind === "done" ? <path d="M-1.8,-1 L-0.5,0.3 L2,-2.4" fill="none" stroke={P.magenta} strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" /> : <path d="M-0.9,-2.2 L1.3,-0.9 L-0.9,0.4 Z" fill="#fff" opacity={0.85} />}
           </g>
         </g>
         {label ? (
-          <g transform="translate(0 -104)">
+          <g transform={`translate(0 ${(-SPRITE_HEAD * k - 18).toFixed(1)})`}>
             <rect x={-(label.length * 2.9 + 8)} y={-7} width={label.length * 5.8 + 16} height={14} rx={7} fill="#0c0d10" stroke={flight.tint} strokeWidth={1} />
             <text x={0} y={3.2} fontSize={8} fontWeight={700} fill="#fff" textAnchor="middle">
               {label}
