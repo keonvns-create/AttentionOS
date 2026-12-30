@@ -39,6 +39,8 @@ x-attentionos: &attentionos
     ATTENTIONOS_PRESET: ${PRESET:-coach-consultant}
     ATTENTIONOS_BRAND_NAME: ${BRAND_NAME:-My Brand}
     TZ: ${TZ:-UTC}
+    # The website desk's public web address (./aos sites <domain>). Empty: no public sites.
+    SITES_DOMAIN: ${SITES_DOMAIN:-}
   restart: unless-stopped
   stop_grace_period: 45s
 
@@ -76,6 +78,22 @@ services:
       ATTENTIONOS_STUDIO_AUTH: ${AOS_STUDIO_AUTH:-local}
       ATTENTIONOS_STUDIO_URL: ${ATTENTIONOS_STUDIO_URL:-http://localhost:${AOS_PORT:-4747}}
 
+  # The website desk's sites on your own web address, with HTTPS from Let's Encrypt. Only with ./aos sites <domain>
+  # (it turns this on). It forwards to the read-only sites server and nothing else: Studio stays on 127.0.0.1.
+  sites:
+    image: caddy:2
+    profiles: ["sites"]
+    command: ["caddy", "reverse-proxy", "--from", "${SITES_DOMAIN:-sites.invalid}", "--to", "attentionos:8790"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - sites-data:/data
+    depends_on:
+      - attentionos
+    restart: unless-stopped
+
 volumes:
   postgres-data:
   attentionos-data:
+  sites-data:

@@ -15,6 +15,10 @@ site, and by morning has a text ready that sends the owner the link with your pr
   Approvals. After your yes you send it yourself.
 - **Morning note** (`websites.morning`, 6:53 am): what was built overnight and what waits for your yes.
 
+Going live: buy a web address, point it at the server (an A record to its IP), then run `./aos sites yourdomain.com` on
+the server. Each site is then at https://yourdomain.com/<site name>, served read only with HTTPS, kept out of search
+results until sold. `./aos sites off` turns it off.
+
 Setup: `providers.places: google` and `GOOGLE_PLACES_API_KEY` (Google Cloud console, Places API (New)). Set `area`,
 `yourName`, `price`, and `siteBaseUrl` once sites have a public web address. Built sites show in Studio at
 `/api/websites/<name>`.

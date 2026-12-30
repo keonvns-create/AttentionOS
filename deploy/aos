@@ -127,6 +127,19 @@ case "$cmd" in
     esac
     ;;
   access-key) env_get ATTENTIONOS_STUDIO_TOKEN ;;
+  sites)
+    # Put the website desk's sites live on your own web address, with HTTPS. ./aos sites off turns it off.
+    domain="$(printf '%s' "${1:-}" | tr 'A-Z' 'a-z' | sed -e 's#^https\{0,1\}://##' -e 's#/.*$##')"
+    if [ "$domain" = "off" ]; then
+      env_set SITES_DOMAIN ""; env_set COMPOSE_PROFILES ""
+      compose stop sites 2>/dev/null || true; compose up -d "$APP"
+      say "Sites are off."; exit 0
+    fi
+    printf '%s' "$domain" | grep -Eq '^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$' || die "Usage: ./aos sites yourdomain.com"
+    env_set SITES_DOMAIN "$domain"; env_set COMPOSE_PROFILES sites
+    compose up -d --remove-orphans
+    say "Sites go live at https://$domain/<site name> once $domain points to this server (an A record to its IP address). The first visit can take a minute while HTTPS is set up."
+    ;;
   uninstall) exec ./uninstall.sh "$@" ;;
   help|-h|--help|*)
     cat <<EOF
@@ -141,6 +154,7 @@ AttentionOS, from $DIR
   ./aos claude-login    Sign in to Claude (your agents run on your Claude plan)
   ./aos doctor          Check the setup and say how to fix anything that's off
   ./aos access-key      Print Studio's access key (for signing in on another device)
+  ./aos sites <domain>  Put the website desk's sites live on your own web address, with HTTPS (./aos sites off to stop)
   ./aos claude          Claude Code inside AttentionOS, in your workspace (add arguments, e.g. ./aos claude -p "hi")
   ./aos cli <args>      Any attentionos command inside the container, e.g. ./aos cli run knowledge.index-workspace
   ./aos shell           A terminal inside the AttentionOS container

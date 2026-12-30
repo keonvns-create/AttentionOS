@@ -17,6 +17,7 @@ import {
 } from "@attentionos/db";
 import { findJob, runJob, type LlmRunOptions, type RunResult } from "@attentionos/runner";
 import { collectSchedules, Scheduler } from "./schedule.ts";
+import { createSitesServer } from "./sites.ts";
 import { createWebhookServer } from "./webhooks.ts";
 
 export type WorkerOptions = {
@@ -243,6 +244,15 @@ export async function startWorker(opts: WorkerOptions): Promise<WorkerHandle> {
     webhook = await createWebhookServer({ ws, modules, port, host: opts.webhookHost });
   }
 
+  // The website desk's public sites, only when the owner gave them a web address.
+  let sites: Awaited<ReturnType<typeof createSitesServer>> | undefined;
+  if (ws.secret("SITES_DOMAIN")?.trim() && !opts.manual) {
+    sites = await createSitesServer(ws, Number(ws.secret("ATTENTIONOS_SITES_PORT") ?? 8790)).catch((err: unknown) => {
+      ws.log.warn("The public sites server didn't start.", { error: (err as Error).message });
+      return undefined;
+    });
+  }
+
   await recover();
   let listener: { unlisten(): Promise<void> } | undefined;
   if (opts.listen ?? !opts.manual) {
@@ -278,6 +288,7 @@ export async function startWorker(opts: WorkerOptions): Promise<WorkerHandle> {
       for (const t of timers) clearInterval(t);
       for (const t of wakeTimers.values()) clearTimeout(t);
       await listener?.unlisten().catch(() => {});
+      await sites?.close().catch(() => {});
       await webhook?.close();
       const grace = opts.shutdownGraceMs ?? 30_000;
       const settled = Promise.all([...active.values()].map((a) => a.done));

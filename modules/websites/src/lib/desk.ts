@@ -45,8 +45,9 @@ export function localDay(now: Date, timeZone: string): string {
 }
 
 /** The public address of a built site, when the owner has set where sites go live. */
-export function siteLink(s: Pick<WebsitesSettings, "siteBaseUrl">, slug: string | null): string | null {
-  const base = s.siteBaseUrl.trim().replace(/\/+$/, "");
+export function siteLink(s: Pick<WebsitesSettings, "siteBaseUrl">, slug: string | null, domain?: string): string | null {
+  const own = domain?.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\/.*$/, "");
+  const base = (s.siteBaseUrl.trim() || (own ? `https://${own}` : "")).replace(/\/+$/, "");
   return base && slug ? `${base}/${slug}` : null;
 }
 
@@ -123,7 +124,7 @@ export async function applySite(ws: WorkspaceContext, leadId: string, copy: Site
   const slug = lead.slug ?? slugFor(lead.name, s.area, taken);
   const year = Number(localDay(ws.now(), ws.config.workspace.timezone).slice(0, 4));
   const html = renderSite(copy, lead.listing, { kind: lead.search, area: s.area, year, ...(s.yourBusiness.trim() ? { madeBy: s.yourBusiness.trim() } : {}) });
-  const link = siteLink(s, slug);
+  const link = siteLink(s, slug, ws.secret("SITES_DOMAIN"));
   const pitch = link ? composePitch(s, lead.name, link) : null;
   const status: LeadStatus = pitch ? "pitch_ready" : "built";
   await ws.sql`
@@ -186,7 +187,7 @@ export async function updateLead(
         const [m] = await tx<{ n: number }[]>`select coalesce(max(invoice_no), 0)::int + 1 as n from web_leads where workspace_id = ${ws.id}`;
         no = m!.n;
       }
-      const invoice = composeInvoice(s, { name: lead.name, phone: lead.phone, link: siteLink(s, lead.slug) }, `WEB-${String(no).padStart(4, "0")}`, today);
+      const invoice = composeInvoice(s, { name: lead.name, phone: lead.phone, link: siteLink(s, lead.slug, ws.secret("SITES_DOMAIN")) }, `WEB-${String(no).padStart(4, "0")}`, today);
       await tx`
         update web_leads set status = 'said_yes', invoice_no = ${no}, invoice = ${tx.json(invoice as never)},
                note = ${opts.note ?? null}, updated_at = now()
@@ -229,7 +230,7 @@ export async function morningNote(ws: WorkspaceContext): Promise<string> {
     for (const l of built) lines.push(`• ${l.name} (${l.search})${l.status === "held" ? ": held back, needs a look" : ""}`);
   }
   if (waiting.length) lines.push(`${waiting.length} text${waiting.length === 1 ? "" : "s"} and invoice${waiting.length === 1 ? "" : "s"} wait for your yes in Studio → Approvals. You send each one yourself.`);
-  if (built.length && !s.siteBaseUrl.trim()) lines.push("Pitches start once sites have a public web address (Settings → Websites).");
+  if (built.length && !s.siteBaseUrl.trim() && !ws.secret("SITES_DOMAIN")?.trim()) lines.push("Pitches start once sites have a public web address (Settings → Websites).");
   return lines.join("\n");
 }
 

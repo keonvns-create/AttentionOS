@@ -3,10 +3,10 @@ import { z } from "zod";
 import { LeadError, listLeads, siteLink, updateLead, type LeadRow } from "../lib/desk.ts";
 import { websitesSettings } from "../settings.ts";
 
-const show = (l: LeadRow, base: Parameters<typeof siteLink>[0]) =>
+const show = (l: LeadRow, base: Parameters<typeof siteLink>[0], domain?: string) =>
   compact({
     id: l.id, name: l.name, kind: l.search, phone: l.phone ?? undefined, rating: l.rating === null ? undefined : Number(l.rating),
-    reviews: l.review_count ?? undefined, why: l.why, status: l.status.replace("_", " "), site: siteLink(base, l.slug) ?? undefined,
+    reviews: l.review_count ?? undefined, why: l.why, status: l.status.replace("_", " "), site: siteLink(base, l.slug, domain) ?? undefined,
     preview: l.slug ? `/api/websites/${l.slug}` : undefined, pitch: l.pitch ?? undefined, invoice: l.invoice ? `${l.invoice.number}, $${l.invoice.amount}, due ${l.invoice.due}` : undefined,
     note: l.note ?? undefined,
   });
@@ -24,7 +24,7 @@ export const listWebLeadsTool = defineTool({
     const s = websitesSettings(ws.config);
     const leads = await listLeads(ws, { status: input.status, limit: input.limit });
     if (!leads.length) return { leads: [], note: s.area ? "Nothing here yet. The desk searches every night." : "Set the area to search in Settings → Websites first." };
-    return { leads: leads.map((l) => show(l, s)), price: s.price };
+    return { leads: leads.map((l) => show(l, s, ws.secret("SITES_DOMAIN"))), price: s.price };
   },
 });
 
@@ -41,7 +41,7 @@ export const updateWebLeadTool = defineTool({
   async handler({ ws }, input) {
     try {
       const r = await updateLead(ws, input.lead, input.status, input.note ? { note: input.note } : {});
-      return compact({ lead: show(r.lead, websitesSettings(ws.config)), approval: r.approval, note: r.approval ? `The invoice is in Approvals as ${r.approval}. After your yes, send it yourself.` : undefined });
+      return compact({ lead: show(r.lead, websitesSettings(ws.config), ws.secret("SITES_DOMAIN")), approval: r.approval, note: r.approval ? `The invoice is in Approvals as ${r.approval}. After your yes, send it yourself.` : undefined });
     } catch (err) {
       if (err instanceof LeadError) return { error: err.message };
       throw err;
