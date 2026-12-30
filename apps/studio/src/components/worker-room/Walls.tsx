@@ -14,9 +14,9 @@ function Panel({ length }: { length: number }) {
     <g>
       <rect x={0} y={0} width={length * S} height={H * Z} fill="url(#wr-wall-fill)" />
       {slats.map((u) => (
-        <path key={u} d={`M${u},0 V${H * Z}`} stroke="#1f1430" strokeWidth={1} />
+        <path key={u} d={`M${u},0 V${H * Z}`} stroke="#262a33" strokeWidth={1} />
       ))}
-      <rect x={0} y={H * Z - 5} width={length * S} height={5} fill={P.magenta} opacity={0.5} />
+      <rect x={0} y={H * Z - 5} width={length * S} height={5} fill={P.amber} opacity={0.35} />
     </g>
   );
 }

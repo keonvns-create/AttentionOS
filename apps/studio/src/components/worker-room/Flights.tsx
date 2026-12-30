@@ -135,9 +135,9 @@ const WalkerView = memo(
           <g className="bot st-work bot-walk" style={{ "--tint": flight.tint } as CSSProperties}>
             <Humanoid body={P.body} shade={P.bodyShade} chief={false} legs={LEGS} />
             <g className="bot-cargo">
-              <rect x={-5.6} y={-13.4} width={11.2} height={8.4} rx={1} fill={flight.kind === "done" ? "#fff" : flight.tint} stroke="#0c0d10" strokeWidth={0.6} />
-              <rect x={-5.6} y={-10.2} width={11.2} height={1.6} fill="#0c0d10" opacity={0.35} />
-              {flight.kind === "done" ? <path d="M-2.6,-9.2 L-0.8,-7.4 L2.8,-11" fill="none" stroke={P.magenta} strokeWidth={1.4} strokeLinecap="round" strokeLinejoin="round" /> : null}
+              <rect x={-3.8} y={-17.6} width={7.6} height={12.4} rx={1.4} fill="#0c0d10" stroke="#3b404b" strokeWidth={0.6} />
+              <rect x={-2.9} y={-16.6} width={5.8} height={8.6} rx={0.7} fill={flight.kind === "done" ? "#fff" : flight.tint} />
+              {flight.kind === "done" ? <path d="M-1.8,-12.4 L-0.5,-11.1 L2,-13.8" fill="none" stroke={P.magenta} strokeWidth={1.2} strokeLinecap="round" strokeLinejoin="round" /> : <path d="M-0.9,-13.6 L1.3,-12.3 L-0.9,-11 Z" fill="#fff" opacity={0.85} />}
             </g>
           </g>
         </g>

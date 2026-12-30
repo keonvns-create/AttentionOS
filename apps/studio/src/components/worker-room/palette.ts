@@ -34,4 +34,6 @@ export const P = {
   hazard: "#f5c518",
   belt: "#1d2027",
   rail: "#5a606d",
+  overalls: "#16181d",
+  boot: "#101114",
 } as const;

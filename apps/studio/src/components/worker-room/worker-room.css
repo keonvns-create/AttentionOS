@@ -1389,3 +1389,13 @@
     animation: none !important;
   }
 }
+
+/* The content pipeline's rollers turn all the time; the phone cards ride on them. */
+.wr .wr-pipe-rollers {
+  animation: wr-belt 1.6s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wr .wr-pipe-rollers {
+    animation: none;
+  }
+}

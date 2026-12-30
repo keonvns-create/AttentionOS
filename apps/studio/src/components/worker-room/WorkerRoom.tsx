@@ -13,6 +13,7 @@ import { Core } from "./Core";
 import { Racks, RACKS_DEPTH } from "./Decor";
 import { Defs } from "./Defs";
 import { Flights } from "./Flights";
+import { Pipeline } from "./Pipeline";
 import { grouped, iso } from "./iso";
 import { anchor, CHIEF, CORE, FRAMES, ROOM_TALL, SPOTS, VIEW, type Place, type StopId } from "./layout";
 import { P } from "./palette";
@@ -172,6 +173,7 @@ export function WorkerRoom({ feed, full, hold: startHeld = false, framed = false
               <g onClick={pickFeed} className="wr-pick">
                 <WallFeed cards={feed.cards} rivals={feed.rivals} handle={feed.handle} shifts={room.wall.shifts} flashes={room.wall.flashes} />
               </g>
+              <Pipeline clock={room.clock} still={still} />
               {floor.map((f) => (
                 <g key={f.key}>{f.node}</g>
               ))}

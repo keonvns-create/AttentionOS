@@ -7,6 +7,7 @@ import type { AgentState } from "@/lib/live";
 import { TEAMS, type TeamId } from "./cast";
 import { box, floorPlane, iso, poly, S, shade } from "./iso";
 import { CHIEF, CHIEF_LINK, CORE, D, ROWS, SLAB, W } from "./layout";
+import { PIPE_STAGES, stageNumber } from "./Pipeline";
 import { P } from "./palette";
 
 const PAD_H = 0.14;
@@ -43,7 +44,8 @@ function Pad({ team, state }: { team: TeamId; state: AgentState }) {
     const lit = ny - y < 0 || nx - x > 0;
     return { d: poly([iso(x, y, 0), iso(nx, ny, 0), iso(nx, ny, PAD_H), iso(x, y, PAD_H)]), lit };
   });
-  const name = TEAMS.find((t) => t.id === team)?.name ?? "";
+  const n = stageNumber(team);
+  const name = `${n ? `${n} · ` : ""}${TEAMS.find((t) => t.id === team)?.name ?? ""}`;
   const { x, y, along } = row.label;
   return (
     <g className={`wr-pad wr-pad-${state}`}>
@@ -88,6 +90,9 @@ export const Shell = memo(function Shell({ states, chief }: { states: Record<Tea
       <g transform={floorPlane(0)}>
         <circle cx={CORE.x * S} cy={CORE.y * S} r={14 * S} fill="url(#wr-glow-room)" />
         <circle cx={CHIEF.x * S} cy={CHIEF.y * S} r={6.5 * S} fill="url(#wr-glow-room)" />
+        {PIPE_STAGES.map((st) => (
+          <circle key={st.n} cx={st.at[0] * S} cy={st.at[1] * S} r={6 * S} fill="url(#wr-glow-lamp)" />
+        ))}
         {Array.from({ length: Math.floor(W / 4) }, (_, i) => (
           <line key={`gx${i}`} x1={(i + 1) * 4 * S} y1={0} x2={(i + 1) * 4 * S} y2={D * S} stroke="#1c1f26" strokeWidth={1} />
         ))}

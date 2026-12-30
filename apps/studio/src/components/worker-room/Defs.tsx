@@ -22,6 +22,11 @@ export function Defs() {
         <stop offset="0" stopColor={P.amber} stopOpacity={0.42} />
         <stop offset="1" stopColor={P.amber} stopOpacity={0} />
       </radialGradient>
+      <radialGradient id="wr-glow-lamp">
+        <stop offset="0" stopColor="#ffb547" stopOpacity={0.22} />
+        <stop offset="0.6" stopColor="#ffb547" stopOpacity={0.06} />
+        <stop offset="1" stopColor="#ffb547" stopOpacity={0} />
+      </radialGradient>
       <radialGradient id="wr-glow-room">
         <stop offset="0" stopColor={P.magenta} stopOpacity={0.3} />
         <stop offset="0.5" stopColor={P.violet} stopOpacity={0.1} />
@@ -42,7 +47,7 @@ export function Defs() {
       <linearGradient id="wr-wall-fill" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stopColor={P.wall} />
         <stop offset="0.7" stopColor={P.wallLow} />
-        <stop offset="1" stopColor="#2a1440" />
+        <stop offset="1" stopColor="#1d2028" />
       </linearGradient>
       <linearGradient id="wr-beam" x1="0" y1="1" x2="0" y2="0">
         <stop offset="0" stopColor={P.pink} stopOpacity={0.75} />
