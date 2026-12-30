@@ -1,0 +1,46 @@
+<!doctype html><html><head><style>html,body{margin:0;background:#07080b}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"./node_modules/three/build/three.module.js","three/addons/":"./node_modules/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { buildFactory } from "./factory.js";
+const q = new URLSearchParams(location.search);
+const W = +(q.get("w") || 1800), H = +(q.get("h") || 1100);
+const L = await (await fetch("./layout.json")).json();
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setSize(W, H); renderer.setPixelRatio(1);
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x07080b);
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+scene.add(new THREE.HemisphereLight(0xb8c4ff, 0x20232a, 0.35));
+const sun = new THREE.DirectionalLight(0xfff0dc, 2.2);
+sun.position.set(L.W / 2 + 20, 40, L.D / 2 + 30); sun.target.position.set(L.W / 2, 0, L.D / 2);
+sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
+Object.assign(sun.shadow.camera, { left: -45, right: 45, top: 40, bottom: -40, near: 1, far: 120 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+scene.add(sun, sun.target);
+const { scene: factory } = buildFactory(L, { time: 0.3 });
+scene.add(factory);
+const view = q.get("view") || "iso";
+let cam;
+if (view === "iso") {
+  const s = +(q.get("zoom") || 22);
+  cam = new THREE.OrthographicCamera(-s * W / H, s * W / H, s, -s, 0.1, 400);
+  const el = Math.PI / 6, d = 120;
+  const tx = +(q.get("tx") || L.W / 2), tz = +(q.get("tz") || L.D / 2);
+  cam.position.set(tx + Math.cos(el) / Math.SQRT2 * d, Math.sin(el) * d, tz + Math.cos(el) / Math.SQRT2 * d);
+  cam.lookAt(tx, 0, tz);
+} else {
+  cam = new THREE.PerspectiveCamera(+(q.get("fov") || 38), W / H, 0.1, 300);
+  cam.position.set(+(q.get("cx")), +(q.get("cy")), +(q.get("cz")));
+  cam.lookAt(+(q.get("lx")), +(q.get("ly")), +(q.get("lz")));
+}
+renderer.render(scene, cam);
+document.title = "done";
+</script></body></html>
