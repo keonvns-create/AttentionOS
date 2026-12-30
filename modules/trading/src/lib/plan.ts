@@ -1,6 +1,9 @@
 import type { BrokerAccount, BrokerPosition, PriceBar } from "@attentionos/core";
 import type { TradingSettings } from "../settings.ts";
 
+/** Crypto pairs are written like BTC/USD. */
+export const isCrypto = (symbol: string) => symbol.includes("/");
+
 export type Plan = { symbol: string; setup: string; why: string; entry: number; stop: number; target: number; qty: number; riskUsd: number; strength: number };
 
 const cents = (n: number) => Math.round(n * 100) / 100;
@@ -51,14 +54,18 @@ export function planFor(symbol: string, bars: PriceBar[], s: Pick<TradingSetting
   }
   if (!setup) return null;
 
-  const entry = cents(last.c * 1.002);
+  const entry = last.c < 1 ? Math.round(last.c * 1.002 * 1e6) / 1e6 : cents(last.c * 1.002);
   const low5 = Math.min(...bars.slice(-5).map((b) => b.l));
-  const stop = cents(Math.max(entry - 1.5 * range, low5 < entry ? low5 : entry - 1.5 * range));
+  const px = (n: number) => (entry < 1 ? Math.round(n * 1e6) / 1e6 : cents(n));
+  const stop = px(Math.max(entry - 1.5 * range, low5 < entry ? low5 : entry - 1.5 * range));
   const risk = entry - stop;
-  if (!(risk > 0.01) || risk / entry > 0.15) return null;
-  const qty = Math.floor(Math.min(s.maxLossPerTrade / risk, s.maxPositionUsd / entry));
-  if (qty < 1) return null;
-  const target = cents(entry + s.rewardRisk * risk);
+  if (!(risk > 0) || risk / entry > 0.2) return null;
+  const crypto = isCrypto(symbol);
+  const raw = Math.min(s.maxLossPerTrade / risk, s.maxPositionUsd / entry);
+  // Shares are whole; crypto can be a fraction (down to a millionth).
+  const qty = crypto ? Math.floor(raw * 1e6) / 1e6 : Math.floor(raw);
+  if (crypto ? qty * entry < 1 : qty < 1) return null;
+  const target = px(entry + s.rewardRisk * risk);
   return { symbol: symbol.toUpperCase(), setup, why, entry, stop, target, qty, riskUsd: cents(qty * risk), strength };
 }
 

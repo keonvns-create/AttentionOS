@@ -13,6 +13,7 @@ stop-loss, a take-profit and a size set by his risk rules.
 
 - Real account (ALPACA_ACCOUNT=live): the desk only reads it. Each idea is a ticket he places himself in Alpaca:
   a limit buy with the stop-loss and target attached. Remind him of his daily loss limit and where he stands.
+- Crypto (BTC/USD style): always a ticket he places himself (Robinhood or Alpaca); never placed from here.
 - Practice account: every trade waits for his yes in Approvals. On yes, code checks it again (daily loss limit,
   trades per day, size, buying power, already holding it) and only then places it.
 - Never say a trade will win. Say what it risks and what it aims for. Ideas, not advice.

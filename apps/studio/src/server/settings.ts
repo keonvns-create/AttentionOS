@@ -435,7 +435,7 @@ export const DESK_FIELDS: DeskField[] = [
   { module: "websites", key: "price", label: "Price per site ($)", hint: "Your one-time price.", kind: "whole", min: 1, max: 100000 },
   { module: "websites", key: "siteBaseUrl", label: "Where sites go live", hint: "Your public web address for the sites, like https://sites.example. The pitch needs it for the link.", kind: "url", min: 0, max: 200 },
   { module: "websites", key: "paymentLink", label: "Payment link", hint: "How clients pay you, put on the invoice.", kind: "url", min: 0, max: 300 },
-  { module: "trading", key: "watchlist", label: "Watchlist", hint: "Stock symbols, separated by commas, like SPY, QQQ, NVDA.", kind: "text", min: 0, max: 300 },
+  { module: "trading", key: "watchlist", label: "Watchlist", hint: "Stocks and crypto, separated by commas, like SPY, QQQ, NVDA, BTC/USD, ETH/USD.", kind: "text", min: 0, max: 300 },
   { module: "trading", key: "maxLossPerTrade", label: "Most to lose per trade ($)", hint: "Sets the size of every trade.", kind: "money", min: 1, max: 100000 },
   { module: "trading", key: "dailyLossLimit", label: "Daily loss limit ($)", hint: "No new trades once you're down this much today.", kind: "money", min: 1, max: 1000000 },
   { module: "trading", key: "maxPositionUsd", label: "Most money in one trade ($)", hint: "", kind: "money", min: 10, max: 10000000 },

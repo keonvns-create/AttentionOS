@@ -51,6 +51,13 @@ describe("Alpaca paper trading", () => {
     expect(ff.calls).toHaveLength(1);
   });
 
+  it("reads crypto prices from the crypto feed and never places a crypto order", async () => {
+    const { broker, calls } = setup([{ method: "GET", match: "/v1beta3/crypto/us/bars", respond: { body: { bars: { "DEMO/USD": [{ t: "2026-12-29T00:00:00Z", o: 1, h: 2, l: 0.5, c: 1.5, v: 10 }] } } } }]);
+    expect((await broker.dailyBars("demo/usd", 5)).map((b) => b.c)).toEqual([1.5]);
+    expect(new URL(calls[0]!.url).searchParams.get("symbols")).toBe("DEMO/USD");
+    await expect(broker.placeBracket({ symbol: "DEMO/USD", qty: 1, limit: 2, stop: 1, target: 3, clientId: "x" })).rejects.toThrow(/yourself/);
+  });
+
   it("explains missing keys", async () => {
     const { broker } = setup([], false);
     await expect(broker.account()).rejects.toThrow(/ALPACA_KEY_ID/);

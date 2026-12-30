@@ -1,7 +1,7 @@
 import { enqueueRun, requestApproval } from "@attentionos/db";
 import { jsonb, type WorkspaceContext } from "@attentionos/core";
 import { tradingSettings } from "../settings.ts";
-import { bestPlans, planFor, riskProblems, type Plan } from "./plan.ts";
+import { bestPlans, isCrypto, planFor, riskProblems, type Plan } from "./plan.ts";
 
 export const PLACE_JOB = "trading.place";
 export const AGENT = "trader";
@@ -15,7 +15,7 @@ export type PlanRow = {
   entry: string | number;
   stop: string | number;
   target: string | number;
-  qty: number;
+  qty: number | string;
   risk_usd: string | number;
   status: "planned" | "asked" | "placed" | "skipped" | "refused";
   order_id: string | null;
@@ -28,6 +28,8 @@ export function localDay(now: Date, timeZone: string): string {
 }
 const iso = (d: Date | string) => (typeof d === "string" ? d.slice(0, 10) : d.toISOString().slice(0, 10));
 const money = (n: number | string) => `$${Number(n).toFixed(2)}`;
+/** A price: cents, or more places for coins under a dollar. */
+const price = (n: number | string) => (Number(n) < 1 ? `$${Number(Number(n).toFixed(6))}` : money(n));
 
 async function say(ws: WorkspaceContext, key: string, text: string): Promise<void> {
   if (!tradingSettings(ws.config).notify) return;
@@ -62,8 +64,9 @@ export async function planTrades(ws: WorkspaceContext, opts: { runId?: string | 
       values (${ws.id}, ${day}, ${p.symbol}, ${p.setup}, ${p.why}, ${p.entry}, ${p.stop}, ${p.target}, ${p.qty}, ${p.riskUsd})
       on conflict (workspace_id, day, symbol) do nothing
       returning id`;
-    if (row && live) await ws.sql`update trading_plans set note = 'Real money: place it yourself in Alpaca' where id = ${row.id}`;
-    if (row && !live)
+    const selfPlaced = live || isCrypto(p.symbol);
+    if (row && selfPlaced) await ws.sql`update trading_plans set note = ${isCrypto(p.symbol) ? "Crypto: place it yourself" : "Real money: place it yourself in Alpaca"} where id = ${row.id}`;
+    if (row && !selfPlaced)
       await enqueueRun(ws.sql, {
         workspaceId: ws.id, jobId: PLACE_JOB, agent: AGENT, trigger: "handoff", input: { planId: row.id },
         dedupeKey: `trading-place:${row.id}`, ...(opts.runId ? { parentRunId: opts.runId } : {}),
@@ -77,7 +80,7 @@ export async function planTrades(ws: WorkspaceContext, opts: { runId?: string | 
           live ? `*Trading room* (your real account)` : `*Trading room* (practice money)`,
           live
             ? `${plans.length} trade ticket${plans.length === 1 ? "" : "s"} for tomorrow. Place any you want yourself in Alpaca, as a limit buy with the stop-loss and target attached. Check your daily limit first.`
-            : `${plans.length} trade idea${plans.length === 1 ? "" : "s"} for tomorrow, each waiting for your yes:`, ...plans.map((p) => `• ${p.symbol}: buy ${p.qty} at up to ${money(p.entry)}, stop ${money(p.stop)}, target ${money(p.target)}. Risk ${money(p.riskUsd)}. ${p.why}.`)].join("\n")
+            : `${plans.length} trade idea${plans.length === 1 ? "" : "s"} for tomorrow, each waiting for your yes:`, ...plans.map((p) => `• ${p.symbol}: buy ${p.qty}${isCrypto(p.symbol) ? "" : " shares"} at up to ${price(p.entry)}, stop ${price(p.stop)}, target ${price(p.target)}. Risk ${money(p.riskUsd)}. ${p.why}.${isCrypto(p.symbol) && !live ? " Crypto: place it yourself." : ""}`)].join("\n")
       : `*Trading room*: no setups on your watchlist today. Nothing to do.`,
   );
   return { day, looked: s.watchlist.length, plans };
@@ -98,7 +101,7 @@ async function check(ws: WorkspaceContext, plan: PlanRow): Promise<string[]> {
     ws.sql<{ n: number }[]>`select count(*)::int as n from trading_plans where workspace_id = ${ws.id} and status = 'placed' and decided_at::date = ${today}::date`,
   ]);
   return riskProblems({
-    plan: { symbol: plan.symbol, entry: Number(plan.entry), stop: Number(plan.stop), target: Number(plan.target), qty: plan.qty, day: iso(plan.day) },
+    plan: { symbol: plan.symbol, entry: Number(plan.entry), stop: Number(plan.stop), target: Number(plan.target), qty: Number(plan.qty), day: iso(plan.day) },
     account, positions, tradesToday: counted[0]?.n ?? 0, today, s,
   });
 }
@@ -147,7 +150,7 @@ export async function placeStep(
     return { asked: ap.ref };
   }
   const order = await ws.providers.broker.placeBracket({
-    symbol: plan.symbol, qty: plan.qty, limit: Number(plan.entry), stop: Number(plan.stop), target: Number(plan.target), clientId: `aos-${plan.id}`,
+    symbol: plan.symbol, qty: Number(plan.qty), limit: Number(plan.entry), stop: Number(plan.stop), target: Number(plan.target), clientId: `aos-${plan.id}`,
   });
   await ws.sql`update trading_plans set status = 'placed', order_id = ${order.id}, decided_at = now() where id = ${plan.id}`;
   await say(ws, `trading:placed:${plan.id}`, `*Trading room*: placed your practice trade. Buy ${plan.qty} ${plan.symbol} at up to ${money(plan.entry)}, stop ${money(plan.stop)}, target ${money(plan.target)}.`);

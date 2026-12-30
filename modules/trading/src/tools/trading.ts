@@ -16,7 +16,7 @@ export const getTradingDeskTool = defineTool({
       practiceMoney: true,
       account: d.account,
       holding: d.positions,
-      ideas: d.plans.map((p) => compact({ symbol: p.symbol, setup: p.setup, buyUpTo: Number(p.entry), stop: Number(p.stop), target: Number(p.target), shares: p.qty, risk: Number(p.risk_usd), status: p.status, note: p.note ?? undefined })),
+      ideas: d.plans.map((p) => compact({ symbol: p.symbol, setup: p.setup, buyUpTo: Number(p.entry), stop: Number(p.stop), target: Number(p.target), shares: Number(p.qty), risk: Number(p.risk_usd), status: p.status, note: p.note ?? undefined })),
       rules: { maxLossPerTrade: s.maxLossPerTrade, dailyLossLimit: s.dailyLossLimit, maxPerTrade: s.maxPositionUsd, maxTradesPerDay: s.maxTradesPerDay, watchlist: s.watchlist },
       note: d.error,
     });

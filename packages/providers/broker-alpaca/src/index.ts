@@ -38,6 +38,7 @@ const accountSchema = z.looseObject({ equity: num, last_equity: num, cash: num, 
 const positionSchema = z.looseObject({ symbol: z.string(), qty: num, avg_entry_price: num, current_price: num.nullish(), market_value: num.nullish(), unrealized_pl: num.nullish() });
 const clockSchema = z.looseObject({ is_open: z.boolean(), next_open: z.string(), next_close: z.string() });
 const barsSchema = z.looseObject({ bars: z.array(z.looseObject({ t: z.string(), o: z.number(), h: z.number(), l: z.number(), c: z.number(), v: z.number() })).nullish() });
+const cryptoBarsSchema = z.looseObject({ bars: z.record(z.string(), z.array(z.looseObject({ t: z.string(), o: z.number(), h: z.number(), l: z.number(), c: z.number(), v: z.number() }))).nullish() });
 const orderSchema = z.looseObject({ id: z.string(), status: z.string(), client_order_id: z.string() });
 
 const cents = (n: number) => Math.round(n * 100) / 100;
@@ -89,6 +90,12 @@ export function createAlpaca(opts: BrokerCreateOptions): Broker {
       need();
       const n = Math.min(200, Math.max(1, Math.round(limit)));
       const start = new Date(Date.now() - Math.ceil(n * 1.6 + 10) * 86_400_000).toISOString().slice(0, 10);
+      if (symbol.includes("/")) {
+        // Crypto (BTC/USD) trades every day; its prices come from Alpaca's crypto feed.
+        const pair = symbol.toUpperCase();
+        const c = await data.request("GET", "/v1beta3/crypto/us/bars", { query: { symbols: pair, timeframe: "1Day", start, limit: 1000 }, schema: cryptoBarsSchema });
+        return ((c.bars?.[pair] ?? []) as PriceBar[]).slice(-n);
+      }
       const r = await data.request("GET", `/v2/stocks/${encodeURIComponent(symbol.toUpperCase())}/bars`, {
         query: { timeframe: "1Day", start, limit: 1000, adjustment: "split", feed: "iex" }, schema: barsSchema,
       });
@@ -98,6 +105,7 @@ export function createAlpaca(opts: BrokerCreateOptions): Broker {
     async placeBracket(o) {
       need();
       if (live) throw new ProviderError(PROVIDER, "invalid_request", "Real-money trades aren't placed from here: place it yourself in Alpaca from the ticket.");
+      if (o.symbol.includes("/")) throw new ProviderError(PROVIDER, "invalid_request", "Crypto orders aren't placed from here: place it yourself.");
       if (!(o.qty >= 1) || !Number.isInteger(o.qty)) throw new ProviderError(PROVIDER, "invalid_request", "An order needs a whole number of shares.");
       if (!(o.stop < o.limit && o.limit < o.target)) throw new ProviderError(PROVIDER, "invalid_request", "The stop must be below the buy price and the target above it.");
       const r = await trade.request("POST", "/v2/orders", {

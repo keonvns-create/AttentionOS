@@ -30,6 +30,14 @@ describe("trade ideas", () => {
     expect(bestPlans([a, null, b], 1).map((p) => p.symbol)).toEqual(["BBB"]);
   });
 
+  it("sizes crypto in fractions", () => {
+    const coin = (c: number) => Array.from({ length: 55 }, () => c);
+    const p = planFor("DEMO/USD", bars([...coin(20), 21]).map((b) => ({ ...b, h: b.c * 1.02, l: b.c * 0.98 })), { ...rules, maxLossPerTrade: 5 })!;
+    expect(p.symbol).toBe("DEMO/USD");
+    expect(Number.isInteger(p.qty)).toBe(false);
+    expect(p.qty * (p.entry - p.stop)).toBeLessThanOrEqual(5.01);
+  });
+
   it("measures the average daily range", () => {
     expect(atr(bars(flat))).toBeCloseTo(1, 5);
   });
