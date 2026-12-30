@@ -16,7 +16,7 @@ export type AgentInfo = {
   studioLink?: { href: string; label: string };
 };
 
-export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager", "marketer", "sports_analyst", "web_builder", "email_assistant"];
+export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager", "marketer", "sports_analyst", "web_builder", "email_assistant", "trader"];
 
 export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
   chief_of_staff: {
@@ -132,7 +132,16 @@ export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
     about: "Reads your own inbox every morning and sends you one short note: what's important (bills, orders, accounts, keys and codes), who is waiting on your reply, and what's just to know. It saves reply drafts in your Drafts and puts the junk on a list for your yes. On yes the junk moves to Trash, which Gmail keeps 30 days. It never sends an email and never deletes anything for good.",
     owns: ["Morning email note", "Reply drafts", "Junk list for your yes"],
     jobs: [{ id: "email.morning-sort", label: "Sort my email now", description: "Reads new email and sorts it. Uses AI.", ai: true }],
+  },  trader: {
+    key: "trader",
+    name: "Trader",
+    monogram: "Tr",
+    role: "Finds trades and checks them against your limits",
+    about: "In its own Trading room. After each market close it reads prices for your watchlist, finds setups and writes each one up with a buy price, a stop-loss, a target and a size set by your risk rules. On your real Alpaca account it reads your money and you place each trade yourself from its ticket. On a practice account it places a trade only after your yes, checked again against your daily loss limit.",
+    owns: ["After-close trade ideas", "Risk checks and loss limits", "Practice trades after your yes", "Morning account brief"],
+    jobs: [{ id: "trading.plan", label: "Find trade ideas now", description: "Reads prices for your watchlist and writes up setups. Places nothing.", ai: false }],
   },
+
 
 
 };

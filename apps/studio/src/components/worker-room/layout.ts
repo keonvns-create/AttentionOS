@@ -4,7 +4,7 @@ import { TEAMS, type RobotId, type TeamId } from "./cast";
 import { bounds, iso, type Pt } from "./iso";
 import type { FlightKind } from "./types";
 
-export const W = 63;
+export const W = 71;
 export const D = 35;
 export const H = 9.1;
 export const SLAB = 0.6;
@@ -99,6 +99,7 @@ export const ROWS: Record<TeamId, Row> = {
   sports: bay(LINE_B, 3, linkB(3)),
   websites: bay(LINE_B, 4, linkB(4)),
   email: bay(LINE_A, 5, linkA(5)),
+  trading: bay(LINE_B, 5, linkB(5)),
 };
 
 export const CHIEF_LINK: readonly (readonly [number, number])[] = [[CORE.x - 0.9, CORE.y - 1.3], [CORE.x - 0.9, 9.6], [CHIEF.dais[1] + 0.1, CHIEF.dais[1] + 0.1]];
@@ -191,6 +192,7 @@ export const FRAMES: Record<StopId, Rect> = {
   sports: rowRect("sports"),
   websites: rowRect("websites"),
   email: rowRect("email"),
+  trading: rowRect("trading"),
   feed: bounds([iso(0, phoneStart(0) - 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, H), iso(0, phoneStart(WALL_PHONES - 1) + PHONE.w + 0.4, PHONE.z0 - 0.5), iso(0, phoneStart(0) - 0.4, PHONE.z0 - 0.5)], 8),
 };
 

@@ -140,7 +140,7 @@ describe("plugin build", () => {
     expect(r.commands.map((c) => c.name)).toEqual(
       expect.arrayContaining(["init", "brief", "research", "script", "edit", "publish", "inbox", "approvals", "learn", "doctor", "lesson"]),
     );
-    expect(r.agents.map((a) => a.name).sort()).toEqual(["analyst", "art-director", "chief-of-staff", "community", "copywriter", "email-assistant", "marketer", "publisher", "sports-analyst", "store-manager", "strategist", "web-builder"]);
+    expect(r.agents.map((a) => a.name).sort()).toEqual(["analyst", "art-director", "chief-of-staff", "community", "copywriter", "email-assistant", "marketer", "publisher", "sports-analyst", "store-manager", "strategist", "trader", "web-builder"]);
     expect(r.skills.some((s) => s.module === "ops" && s.name === "morning-brief")).toBe(true);
   });
 });

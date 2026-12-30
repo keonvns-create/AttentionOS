@@ -1,0 +1,19 @@
+{
+  "name": "@attentionos/provider-broker-alpaca",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Alpaca paper trading for the trading desk: account, positions, prices, and practice bracket orders placed only after the owner says yes. No live trading.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@attentionos/core": "workspace:*",
+    "@attentionos/provider-shared": "workspace:*",
+    "zod": "^4.6.5"
+  }
+}

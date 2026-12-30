@@ -510,6 +510,27 @@ export interface Places extends ProviderBase {
   search(query: string, opts?: { limit?: number }): Promise<PlaceListing[]>;
 }
 
+/** A brokerage account, as the trading desk reads it. Amounts in the account's currency (USD). */
+export type BrokerAccount = { equity: number; lastEquity: number; cash: number; buyingPower: number; paper: boolean; status: string; dayTrades: number };
+export type BrokerPosition = { symbol: string; qty: number; avgPrice: number; price: number; value: number; unrealized: number };
+export type PriceBar = { t: string; o: number; h: number; l: number; c: number; v: number };
+export type BracketOrder = { symbol: string; qty: number; limit: number; stop: number; target: number; clientId: string };
+export type PlacedOrder = { id: string; status: string; clientId: string };
+
+/**
+ * The owner's brokerage. Reading is free; `placeBracket` only ever runs after the owner's yes on that exact order.
+ * The Alpaca adapter is paper trading (practice money) only.
+ */
+export interface Broker extends ProviderBase {
+  account(): Promise<BrokerAccount>;
+  positions(): Promise<BrokerPosition[]>;
+  clock(): Promise<{ isOpen: boolean; nextOpen: string; nextClose: string }>;
+  /** Daily bars, oldest first, up to `limit` (max 200). */
+  dailyBars(symbol: string, limit: number): Promise<PriceBar[]>;
+  /** A day limit buy with a stop-loss and a take-profit attached. */
+  placeBracket(order: BracketOrder): Promise<PlacedOrder>;
+}
+
 /** Everything a module can ask for. Unconfigured providers are absent. */
 export type ProviderRegistry = {
   publisher?: Publisher;
@@ -528,4 +549,6 @@ export type ProviderRegistry = {
   places?: Places;
   /** The owner's own email (not the customer inbox), read by the email assistant. */
   personalMail?: Mailbox;
+  /** The owner's brokerage (stocks), read by the trading desk. */
+  broker?: Broker;
 };

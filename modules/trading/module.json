@@ -1,0 +1,16 @@
+{
+  "id": "trading",
+  "name": "Trading",
+  "description": "The trading desk, in its own Trading room: after each market close it reads prices for your watchlist, finds setups and writes each one up as a trade ticket with its stop-loss, target and size from your risk rules. On your real Alpaca account it reads your money and you place each trade yourself; on a practice account it places a trade only after your yes, checked again against your loss limits.",
+  "agent": "trader",
+  "tier": "opt-in",
+  "level": 1,
+  "dependsOn": [],
+  "requiredProviders": ["broker"],
+  "optionalProviders": ["notifier"],
+  "schedules": {
+    "trading.plan": "23 13 * * 1-5",
+    "trading.morning": "7 6 * * 1-5"
+  },
+  "requiresAcknowledgement": []
+}

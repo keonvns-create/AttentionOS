@@ -15,7 +15,7 @@ export const CTA_TYPES = ["comment_keyword", "dm_keyword", "link_in_bio", "follo
 export type CtaType = (typeof CTA_TYPES)[number];
 
 /** The six agents plus the orchestrator. */
-export const AGENT_KEYS = ["analyst", "strategist", "copywriter", "art_director", "publisher", "community", "chief_of_staff", "store_manager", "marketer", "sports_analyst", "web_builder", "email_assistant"] as const;
+export const AGENT_KEYS = ["analyst", "strategist", "copywriter", "art_director", "publisher", "community", "chief_of_staff", "store_manager", "marketer", "sports_analyst", "web_builder", "email_assistant", "trader"] as const;
 export type AgentKey = (typeof AGENT_KEYS)[number];
 
 export const AGENT_MONOGRAMS: Record<AgentKey, string> = {
@@ -31,6 +31,7 @@ export const AGENT_MONOGRAMS: Record<AgentKey, string> = {
   sports_analyst: "Sp",
   web_builder: "Wb",
   email_assistant: "Em",
+  trader: "Tr",
 };
 
 export const AUTONOMY_LEVELS = ["review_all", "review_key", "autopilot"] as const;

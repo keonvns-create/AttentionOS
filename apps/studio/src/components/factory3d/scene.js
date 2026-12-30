@@ -25,7 +25,6 @@ export const ANNEX = { x0: 60, x1: 86, d: 46, levels: [0, 8, 16], slabFront: [46
 export const ANNEX_SOON = [
   { name: "Film Set", tint: "#e5484d", x0: 75, x1: 85.5, z0: 33, z1: 44, y: 0, open: "back", kind: "film" },
   { name: "Finance", tint: "#16a34a", x0: 63.5, x1: 74, z0: 17, z1: 27.6, y: 8, open: "front", kind: "desks" },
-  { name: "Trading", tint: "#0ea5e9", x0: 75, x1: 85.5, z0: 17, z1: 27.6, y: 8, open: "front", kind: "trading" },
   { name: "Video Editor", tint: "#a855f7", x0: 63.5, x1: 74, z0: 3, z1: 13.4, y: 16, open: "front", kind: "desks" },
   { name: "Developer", tint: "#64748b", x0: 75, x1: 85.5, z0: 3, z1: 13.4, y: 16, open: "front", kind: "desks" },
 ];
@@ -59,6 +58,35 @@ function textTexture(text, { size = 64, color = "#ffffff", bg = null, w = 512, h
   t.anisotropy = 8;
   return t;
 }
+/** A price chart drawn on a canvas: a dark blue screen with a grid, a red or green line and a little volume strip. */
+function chartTexture(seed, up) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 160;
+  const g = c.getContext("2d");
+  g.fillStyle = "#0b1440";
+  g.fillRect(0, 0, 256, 160);
+  g.strokeStyle = "rgba(120,150,255,0.18)";
+  for (let x = 0; x < 256; x += 32) g.strokeRect(x, 0, 0.5, 160);
+  for (let y = 0; y < 160; y += 32) g.strokeRect(0, y, 256, 0.5);
+  let v = 80;
+  let r = seed * 9301 + 49297;
+  const rnd = () => ((r = (r * 9301 + 49297) % 233280) / 233280);
+  g.strokeStyle = up ? "#3ddc84" : "#ff5a5a";
+  g.lineWidth = 3;
+  g.beginPath();
+  for (let x = 0; x <= 256; x += 8) {
+    v += (rnd() - (up ? 0.6 : 0.4)) * 14;
+    v = Math.max(20, Math.min(120, v));
+    x ? g.lineTo(x, v) : g.moveTo(x, v);
+  }
+  g.stroke();
+  g.fillStyle = "rgba(140,110,255,0.6)";
+  for (let x = 4; x < 256; x += 10) g.fillRect(x, 160 - rnd() * 26, 6, 26);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
 const glowPlane = (w, h, tex) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: 0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1 }));
 
 /** The ground-floor and upper-floor sections. side: which way the section opens ("front" = +z, "back" = -z). */
@@ -76,6 +104,7 @@ export function plan(L) {
     { team: T.sports, n: "", x0: 45.5, x1: 54.5, z0: 1, z1: 11, y: UP, open: "front" },
     { team: T.websites, n: "", x0: 3, x1: 16, z0: 35.5, z1: 45, y: 0, open: "back" },
     { team: T.email, n: "", x0: 63.5, x1: 74, z0: 33, z1: 44, y: 0, open: "back" },
+    { team: T.trading, n: "", x0: 75, x1: 85.5, z0: 17, z1: 27.6, y: 8, open: "front" },
   ];
 }
 
@@ -382,6 +411,24 @@ export function buildFactory2(L, { time = 0.3 } = {}) {
       glow.rotation.y = Math.PI;
       desk.add(glow);
       desk.add(at(box(0.08, 0.7, 0.08, M.frame), 0, 2.25, 0.34));
+      if (t.id === "trading") {
+        // Three curved trading screens showing charts: one in the middle, one angled in on each side.
+        glow.material.emissiveMap = chartTexture(k + 1, k % 2 === 0);
+        glow.material.emissive = new THREE.Color(0xffffff);
+        glow.material.emissiveIntensity = 1;
+        for (const side of [-1, 1]) {
+          const arm = new THREE.Group();
+          arm.add(at(box(1.5, 0.95, 0.06, M.screen), 0, 0, 0));
+          const chart = glowPlane(1.4, 0.82, chartTexture(k * 3 + side + 5, side > 0));
+          chart.position.set(0, 0, -0.035);
+          chart.rotation.y = Math.PI;
+          arm.add(chart);
+          arm.add(at(box(0.08, 0.7, 0.08, M.frame), 0, -0.5, 0.04));
+          arm.position.set(side * 1.5, 2.75, 0.12);
+          arm.rotation.y = -side * 0.5;
+          desk.add(arm);
+        }
+      }
       // A coffee mug and a lamp make it somebody's desk.
       desk.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.2, 12), std(0xffffff)), 0.95, 2.1, 0.15));
       desk.add(at(box(0.06, 0.5, 0.06, M.frame), -1.05, 2.25, -0.25));
@@ -414,11 +461,38 @@ export function buildFactory2(L, { time = 0.3 } = {}) {
     scene.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.08, 20), M.desk), mx, s.y + 1.25, mz));
     scene.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.15, 10), M.frame), mx, s.y + 0.65, mz));
     for (const a of [0.6, 3.7]) scene.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.75, 12), std(darken(t.tint, 0.8))), mx + Math.sin(a) * 1.25, s.y + 0.48, mz + Math.cos(a) * 1.25));
+    if (t.id === "trading") {
+      // A big window with the city behind the trading desks.
+      const c = document.createElement("canvas");
+      c.width = 512;
+      c.height = 256;
+      const g = c.getContext("2d");
+      const sky = g.createLinearGradient(0, 0, 0, 256);
+      sky.addColorStop(0, "#9ec9f0");
+      sky.addColorStop(1, "#dbe9f7");
+      g.fillStyle = sky;
+      g.fillRect(0, 0, 512, 256);
+      for (let x = 0; x < 512; x += 26) {
+        const h = 60 + ((x * 37) % 150);
+        g.fillStyle = x % 52 ? "#5f7da3" : "#4a6890";
+        g.fillRect(x, 256 - h, 22, h);
+        g.fillStyle = "rgba(255,240,200,0.7)";
+        for (let y = 256 - h + 8; y < 250; y += 14) for (let wx = x + 4; wx < x + 20; wx += 7) if ((wx + y) % 3) g.fillRect(wx, y, 3, 5);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const city = glowPlane(w - 1, 3.6, tex);
+      city.material.emissiveIntensity = 0.9;
+      city.position.set(cx, s.y + 2.6, backZ + facing * 0.05);
+      if (facing < 0) city.rotation.y = Math.PI;
+      scene.add(city);
+      for (let i = 1; i < 4; i++) scene.add(at(box(0.08, 3.6, 0.08, M.mullion), s.x0 + 0.5 + ((w - 1) * i) / 4, s.y + 2.6, backZ + facing * 0.07));
+    }
     const wall = glowPlane(3.0, 1.6, textTexture(t.name, { size: 54, color: "#ffffff", bg: "#0b0d12", w: 512, h: 270, align: "center" }));
     const [wx, wz] = local(0.62, 0.0);
     wall.position.set(wx, s.y + 3.6, wz + facing * 0.08);
     if (facing < 0) wall.rotation.y = Math.PI;
-    scene.add(wall);
+    if (t.id !== "trading") scene.add(wall);
   }
 
   // The Chief of Staff: a corner office upstairs at the left.

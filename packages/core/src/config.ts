@@ -76,9 +76,11 @@ export const configSchema = z.object({
     places: providerChoice(["none", "google"] as const, "none"),
     /** The owner's own email, read by the email assistant. Separate from the customer inbox (`mailbox`). */
     personalMail: providerChoice(["none", "imap"] as const, "none"),
+    /** The owner's brokerage for the trading desk: Alpaca paper trading (practice money) only. */
+    broker: providerChoice(["none", "alpaca"] as const, "none"),
   }).default({
     publisher: "zernio", inbox: "zernio", ownAnalytics: "zernio", scraper: "apify", asr: "whispercpp",
-    renderer: "cut", imageGen: "none", notifier: "telegram", crm: "lite", storage: "local", commerce: "none", mailbox: "none", odds: "none", places: "none", personalMail: "none",
+    renderer: "cut", imageGen: "none", notifier: "telegram", crm: "lite", storage: "local", commerce: "none", mailbox: "none", odds: "none", places: "none", personalMail: "none", broker: "none",
   }),
 
   /**

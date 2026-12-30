@@ -11,6 +11,7 @@ import { PostIdeas, ProductPicks, PromoEmail } from "./marketing";
 import { EdgeFinder, LineWatch, ParlayBuilder } from "./sports";
 import { MapScout, PitchInvoice, SiteBuilder } from "./websites";
 import { JunkList, MailSorter, ReplyDrafter } from "./email";
+import { EdgeFinder as MarketScan, LineWatch as RiskBoard, ParlayBuilder as OrderTicket } from "./sports";
 import { CompetitorWatch, TranscriptReader, TrendScout } from "./research";
 import { HookWriter, ScriptWriter, VoiceCheck } from "./scripting";
 import { CustomerService, OrderLookup, StoreCheck } from "./stores";
@@ -49,4 +50,7 @@ export const SCENES: Record<RobotId, ComponentType<SceneProps>> = {
   mailsort: MailSorter,
   replydraft: ReplyDrafter,
   junklist: JunkList,
+  marketscan: RiskBoard,
+  riskcheck: MarketScan,
+  orderdesk: OrderTicket,
 };

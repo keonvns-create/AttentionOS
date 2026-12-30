@@ -335,7 +335,7 @@ async function enrich(r: ApprovalRow): Promise<ApprovalView> {
     if (str(p.due)) points.push({ label: "Due", text: str(p.due)! });
     if (str(p.howToSend)) points.push({ label: "How it's sent", text: str(p.howToSend)! });
     siteHref = str(p.preview) ?? null;
-  } else if (r.subject_type === "email_trash") {
+  } else if (r.subject_type === "email_trash" || r.subject_type === "trade_plan") {
     if (str(p.text)) preview = { type: "text", text: str(p.text)! };
     title = r.summary;
     if (str(p.howItWorks)) points.push({ label: "How it works", text: str(p.howItWorks)! });

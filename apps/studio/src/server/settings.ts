@@ -488,6 +488,9 @@ export const KNOWN_KEYS: KeyInfo[] = [
   { name: "GOOGLE_PLACES_API_KEY", label: "Map listings key", purpose: "Lets the website desk search Google Maps listings for local businesses with no website. Read only: it can't change a listing or contact anyone.", where: "console.cloud.google.com → APIs & Services → turn on Places API (New) → Credentials → Create API key (monthly free usage covers a lot)", editable: true },
   { name: "PERSONAL_MAIL_ADDRESS", label: "Your personal email address", purpose: "The inbox the email assistant sorts each morning. It reads, saves drafts and moves junk to Trash only after your yes. It can't send.", where: "Your own Gmail address", editable: true },
   { name: "PERSONAL_MAIL_APP_PASSWORD", label: "Personal email app password", purpose: "Lets the email assistant read your personal inbox. Use an app password, never your real Gmail password.", where: "myaccount.google.com/apppasswords (needs 2-Step Verification on)", editable: true },
+  { name: "ALPACA_KEY_ID", label: "Alpaca key ID", purpose: "Lets the trading desk read your Alpaca account and prices. On a practice account it can place a trade after your yes; on your real account it only reads, and you place each trade yourself.", where: "alpaca.markets → API Keys → Generate (paper or live)", editable: true },
+  { name: "ALPACA_SECRET_KEY", label: "Alpaca secret key", purpose: "The secret half of your Alpaca key. Shown once when you make the key.", where: "alpaca.markets → Paper Trading → API Keys", editable: true },
+  { name: "ALPACA_ACCOUNT", label: "Alpaca account (paper or live)", purpose: "Type live if your keys are for your real-money account. Then the desk only reads it and writes trade tickets you place yourself. Leave empty for paper (practice money).", where: "Type paper or live", editable: true },
   { name: "ATTENTIONOS_WEBHOOK_SECRET", label: "Webhook secret", purpose: "Lets the worker verify incoming webhooks.", where: "Your publishing provider's webhook settings", editable: true },
   { name: "ATTENTIONOS_STUDIO_TOKEN", label: "Studio access key", purpose: "Sign-in for Studio when it asks for one (on a server or behind a proxy).", where: "Created by `attentionos up`", editable: false },
 ];
@@ -630,6 +633,7 @@ export const PROVIDER_KEYS: Record<string, Record<string, string[]>> = {
   odds: { none: [], theoddsapi: ["ODDS_API_KEY"] },
   places: { none: [], google: ["GOOGLE_PLACES_API_KEY"] },
   personalMail: { none: [], imap: ["PERSONAL_MAIL_ADDRESS", "PERSONAL_MAIL_APP_PASSWORD"] },
+  broker: { none: [], alpaca: ["ALPACA_KEY_ID", "ALPACA_SECRET_KEY"] },
 };
 
 export const PROVIDER_LABELS: Record<string, string> = {
@@ -648,4 +652,5 @@ export const PROVIDER_LABELS: Record<string, string> = {
   odds: "Sports odds",
   places: "Map listings",
   personalMail: "Your personal email",
+  broker: "Your brokerage (trading)",
 };

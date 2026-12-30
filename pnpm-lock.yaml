@@ -281,6 +281,9 @@ importers:
       '@attentionos/module-support':
         specifier: workspace:*
         version: link:../../modules/support
+      '@attentionos/module-trading':
+        specifier: workspace:*
+        version: link:../../modules/trading
       '@attentionos/module-trial-reels':
         specifier: workspace:*
         version: link:../../modules/trial-reels
@@ -293,6 +296,9 @@ importers:
       '@attentionos/provider-asr-whispercpp':
         specifier: workspace:*
         version: link:../../packages/providers/asr-whispercpp
+      '@attentionos/provider-broker-alpaca':
+        specifier: workspace:*
+        version: link:../../packages/providers/broker-alpaca
       '@attentionos/provider-commerce-shopify':
         specifier: workspace:*
         version: link:../../packages/providers/commerce-shopify
@@ -722,6 +728,18 @@ importers:
         specifier: ^4.6.5
         version: 4.6.5
 
+  modules/trading:
+    dependencies:
+      '@attentionos/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@attentionos/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      zod:
+        specifier: ^4.6.5
+        version: 4.6.5
+
   modules/trial-reels:
     dependencies:
       '@attentionos/core':
@@ -869,6 +887,18 @@ importers:
       '@attentionos/media':
         specifier: workspace:*
         version: link:../../media
+      zod:
+        specifier: ^4.6.5
+        version: 4.6.5
+
+  packages/providers/broker-alpaca:
+    dependencies:
+      '@attentionos/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@attentionos/provider-shared':
+        specifier: workspace:*
+        version: link:../../provider-shared
       zod:
         specifier: ^4.6.5
         version: 4.6.5
