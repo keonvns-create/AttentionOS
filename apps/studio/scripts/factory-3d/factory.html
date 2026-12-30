@@ -5,6 +5,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildFactory } from "./factory.js";
+import { buildFactory2 } from "./factory2.js";
 const q = new URLSearchParams(location.search);
 const W = +(q.get("w") || 1800), H = +(q.get("h") || 1100);
 const L = await (await fetch("./layout.json")).json();
@@ -25,7 +26,8 @@ sun.position.set(L.W / 2 + 8, 50, L.D / 2 + 14); sun.target.position.set(L.W / 2
 sun.castShadow = true; sun.shadow.mapSize.set(4096, 4096);
 Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 48, bottom: -48, near: 1, far: 140 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
 scene.add(sun, sun.target);
-const { scene: factory } = buildFactory(L, { time: 0.3 });
+const two = q.get("v") === "2";
+const { scene: factory } = two ? buildFactory2(L, { time: 0.3 }) : buildFactory(L, { time: 0.3 });
 scene.add(factory);
 const view = q.get("view") || "iso";
 let cam;
@@ -33,9 +35,9 @@ if (view === "iso") {
   const s = +(q.get("zoom") || 22);
   cam = new THREE.OrthographicCamera(-s * W / H, s * W / H, s, -s, 0.1, 400);
   const el = Math.PI / 6, d = 120;
-  const tx = +(q.get("tx") || L.W / 2), tz = +(q.get("tz") || (L.D + 15) / 2);
+  const tx = +(q.get("tx") || (two ? 28 : L.W / 2)), tz = +(q.get("tz") || (two ? 24 : (L.D + 15) / 2));
   cam.position.set(tx + Math.cos(el) / Math.SQRT2 * d, Math.sin(el) * d, tz + Math.cos(el) / Math.SQRT2 * d);
-  cam.lookAt(tx, 0, tz);
+  cam.lookAt(tx, two ? 3 : 0, tz);
 } else {
   cam = new THREE.PerspectiveCamera(+(q.get("fov") || 38), W / H, 0.1, 300);
   cam.position.set(+(q.get("cx")), +(q.get("cy")), +(q.get("cz")));
