@@ -199,8 +199,9 @@ function soonRoom(scene, M, r) {
     desk.add(at(box(2.4, 1.85, 0.9, M.deskBody), 0, 0.95, 0));
     desk.add(at(box(1.5, 0.95, 0.06, M.screen), 0, 2.75, 0.3));
     desk.add(at(box(0.08, 0.7, 0.08, M.frame), 0, 2.25, 0.34));
-    desk.position.set(r.x0 + (w * (j + 0.5)) / 3, r.y + 0.1, backZ + facing * 3.6);
-    if (facing < 0) desk.rotation.y = Math.PI;
+    const slot = [{ u: 0.24, v: 0.3, turn: 0 }, { u: 0.8, v: 0.46, turn: -Math.PI / 2 }, { u: 0.46, v: 0.72, turn: Math.PI / 7 }][j];
+    desk.position.set(r.x0 + slot.u * w, r.y + 0.1, backZ + facing * slot.v * d);
+    desk.rotation.y = (facing > 0 ? 0 : Math.PI) + (facing > 0 ? slot.turn : -slot.turn);
     scene.add(desk);
   }
 }
@@ -348,11 +349,21 @@ export function buildFactory2(L, { time = 0.3 } = {}) {
     scene.add(sign);
     scene.add(at(box(0.04, 2.6, 0.04, M.steel), cx - 2.4, s.y + 7.9, openZ));
     scene.add(at(box(0.04, 2.6, 0.04, M.steel), cx + 2.4, s.y + 7.9, openZ));
-    // Work areas: one per robot.
+    // Work areas spread round the room like a real office: one desk against the back wall, one along the side
+    // wall facing in, one out on the floor at an angle. Each robot works at its own desk, with office things round
+    // it: a rug, a plant, a cabinet, a small meeting table and a screen on the wall.
     const facing = s.open === "front" ? 1 : -1;
+    const local = (u, v) => [s.x0 + u * w, backZ + facing * v * d];
+    const SLOTS = [
+      { u: 0.24, v: 0.3, turn: 0 },
+      { u: 0.8, v: 0.46, turn: -Math.PI / 2 },
+      { u: 0.46, v: 0.72, turn: Math.PI / 7 },
+    ];
+    const base = facing > 0 ? 0 : Math.PI;
     t.robots.forEach((rid, j) => {
-      const ax = s.x0 + (w * (j + 0.5)) / 3;
-      const deskZ = backZ + facing * 3.6;
+      const slot = SLOTS[j % SLOTS.length];
+      const [ax, az] = local(slot.u, slot.v);
+      const turn = base + (facing > 0 ? slot.turn : -slot.turn);
       // The desk's local +z faces the room: the robot works behind it, facing out; its screen faces the robot and
       // its name plate faces the room.
       const desk = new THREE.Group();
@@ -371,25 +382,43 @@ export function buildFactory2(L, { time = 0.3 } = {}) {
       glow.rotation.y = Math.PI;
       desk.add(glow);
       desk.add(at(box(0.08, 0.7, 0.08, M.frame), 0, 2.25, 0.34));
-      desk.position.set(ax, s.y + 0.1, deskZ);
-      if (facing < 0) desk.rotation.y = Math.PI;
+      // A coffee mug and a lamp make it somebody's desk.
+      desk.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.09, 0.2, 12), std(0xffffff)), 0.95, 2.1, 0.15));
+      desk.add(at(box(0.06, 0.5, 0.06, M.frame), -1.05, 2.25, -0.25));
+      desk.add(at(new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.2, 14, 1, true), std(t.tint, { emissive: t.tint, emissiveIntensity: 0.8 })), -1.05, 2.55, -0.25));
+      // Its own rug under the desk and the spot where the robot stands.
+      desk.add(at(box(3.6, 0.03, 3.4, std(darken(t.tint, 0.45), { roughness: 0.85 }), false), 0, 0.02, -0.75));
+      desk.position.set(ax, s.y + 0.1, az);
+      desk.rotation.y = turn;
       scene.add(desk);
-      if (j > 0) {
-        const div = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.6, 4.2), M.glass);
-        div.position.set(s.x0 + (w * j) / 3, s.y + 0.9, backZ + facing * 2.4);
-        scene.add(div);
-      }
-      scene.add(at(box(2.4, 0.03, 2.0, std(darken(t.tint, 0.45), { roughness: 0.8 }), false), ax, s.y + 0.12, backZ + facing * 1.6));
       const { root, joints, fingers } = buildRobot(robotMats, { face: "mirror" });
       const working = k % 3 !== 1;
       applyPose(joints, (working ? ANIM.work : ANIM.idle)((k * 0.37) % 1).pose, fingers);
       root.scale.setScalar(M_TO_TILE);
-      root.position.set(ax, s.y + 0.13, deskZ - facing * 1.25);
-      root.rotation.y = facing > 0 ? 0 : Math.PI;
+      root.position.set(ax - Math.sin(turn) * 1.25, s.y + 0.13, az - Math.cos(turn) * 1.25);
+      root.rotation.y = turn;
       scene.add(root);
-      robots[rid] = { root, joints, fingers, phase: (k * 0.37) % 1, team: t.id, home: root.position.clone(), door: new THREE.Vector3(ax, s.y + 0.13, openZ + facing * 1.2) };
+      robots[rid] = { root, joints, fingers, phase: (k * 0.37) % 1, team: t.id, home: root.position.clone(), door: new THREE.Vector3(cx, s.y + 0.13, openZ + facing * 1.2) };
       k++;
     });
+    // Office things: a plant by the door, a cabinet in the back corner, a meeting table with two stools, a wall screen.
+    const [px, pz] = local(0.07, 0.9);
+    scene.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.32, 0.8, 14), std(0x2b2f36)), px, s.y + 0.5, pz));
+    const leaves = new THREE.Mesh(new THREE.IcosahedronGeometry(0.8, 1), std(0x2f8f4e, { roughness: 0.8 }));
+    leaves.scale.set(1, 1.4, 1);
+    scene.add(at(leaves, px, s.y + 1.7, pz));
+    const [fx, fz] = local(0.95, 0.08);
+    scene.add(at(box(1.1, 2.2, 0.9, std(0x7a828e, { metalness: 0.4, roughness: 0.4 })), fx, s.y + 1.2, fz));
+    for (let i = 0; i < 3; i++) scene.add(at(box(0.9, 0.04, 0.02, M.frame, false), fx, s.y + 0.6 + i * 0.7, fz + facing * 0.46));
+    const [mx, mz] = local(0.18, 0.75);
+    scene.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.08, 20), M.desk), mx, s.y + 1.25, mz));
+    scene.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 1.15, 10), M.frame), mx, s.y + 0.65, mz));
+    for (const a of [0.6, 3.7]) scene.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.75, 12), std(darken(t.tint, 0.8))), mx + Math.sin(a) * 1.25, s.y + 0.48, mz + Math.cos(a) * 1.25));
+    const wall = glowPlane(3.0, 1.6, textTexture(t.name, { size: 54, color: "#ffffff", bg: "#0b0d12", w: 512, h: 270, align: "center" }));
+    const [wx, wz] = local(0.62, 0.0);
+    wall.position.set(wx, s.y + 3.6, wz + facing * 0.08);
+    if (facing < 0) wall.rotation.y = Math.PI;
+    scene.add(wall);
   }
 
   // The Chief of Staff: a corner office upstairs at the left.
