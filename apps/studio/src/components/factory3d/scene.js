@@ -1,7 +1,8 @@
 // The factory as a two-floor building, laid out in sections like the first office. Ground floor: the five content
 // sections (01 Research to 05 Publishing), each its own glass-walled room, with the video belt running past them
 // to the schedule board, the Brand Brain to the side, and the Websites section in its own room at the front left. Upper floor: a balcony across the back with Chief, Inbox,
-// Stores, Marketing and Sports. Every robot has its own work area: a desk, a screen and its own spot.
+// Stores, Marketing and Sports. To the right, joined by a glass link, the office annex: three stepped floors with Email,
+// the Film Set, Finance, Trading, Video Editor and Developer offices and a glass lift. Every robot has its own work area.
 // Units: three.x = across, three.z = depth (toward the viewer), three.y = up, all in floor tiles (~0.42 m).
 
 import * as THREE from "three";
@@ -16,6 +17,18 @@ export const BD = 48;
 const ROOF = 17;
 const UP = 8; // upper floor height
 export const MEZZ_D = 13; // upper floor depth from the back wall
+
+// The office annex: a second building joined on the right, three floors stepped back like terraces so every floor
+// shows. A glass lift at its left end carries robots between floors.
+export const ANNEX = { x0: 60, x1: 86, d: 46, levels: [0, 8, 16], slabFront: [46, 30, 16], corridor: [31, 28.8, 14.8], lift: { x: 61.8, z: 14.8 } };
+/** Offices in the annex that have no desk yet: their rooms stand ready, signed "coming soon". */
+export const ANNEX_SOON = [
+  { name: "Film Set", tint: "#e5484d", x0: 75, x1: 85.5, z0: 33, z1: 44, y: 0, open: "back", kind: "film" },
+  { name: "Finance", tint: "#16a34a", x0: 63.5, x1: 74, z0: 17, z1: 27.6, y: 8, open: "front", kind: "desks" },
+  { name: "Trading", tint: "#0ea5e9", x0: 75, x1: 85.5, z0: 17, z1: 27.6, y: 8, open: "front", kind: "trading" },
+  { name: "Video Editor", tint: "#a855f7", x0: 63.5, x1: 74, z0: 3, z1: 13.4, y: 16, open: "front", kind: "desks" },
+  { name: "Developer", tint: "#64748b", x0: 75, x1: 85.5, z0: 3, z1: 13.4, y: 16, open: "front", kind: "desks" },
+];
 
 const std = (color, o = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.05, ...o });
 function box(w, h, d, mat, shadow = true) {
@@ -62,6 +75,7 @@ export function plan(L) {
     { team: T.marketing, n: "", x0: 34, x1: 44.5, z0: 1, z1: 11, y: UP, open: "front" },
     { team: T.sports, n: "", x0: 45.5, x1: 54.5, z0: 1, z1: 11, y: UP, open: "front" },
     { team: T.websites, n: "", x0: 3, x1: 16, z0: 35.5, z1: 45, y: 0, open: "back" },
+    { team: T.email, n: "", x0: 63.5, x1: 74, z0: 33, z1: 44, y: 0, open: "back" },
   ];
 }
 
@@ -72,6 +86,124 @@ export const BELT = [
   [48.5, 32.8],
   [6, 32.8],
 ];
+
+function buildAnnex(scene, M) {
+  const A = ANNEX;
+  const W = A.x1 - A.x0;
+  const cx = (A.x0 + A.x1) / 2;
+  // Floor: the ground slab, joined to the main building by a covered glass link.
+  scene.add(at(box(W + 4, 0.6, A.d, M.slab), cx - 2, -0.3, A.d / 2));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(W + 4, A.d), M.floor);
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(cx - 2, 0.001, A.d / 2);
+  floor.receiveShadow = true;
+  scene.add(floor);
+  for (const z of [22.6, 31]) scene.add(at(new THREE.Mesh(new THREE.BoxGeometry(4, 3.2, 0.06), M.glass), 58, 1.6, z));
+  scene.add(at(box(4.4, 0.25, 8.8, M.beam), 58, 3.3, 26.8));
+  const linkSign = glowPlane(3.6, 0.7, textTexture("OFFICES", { size: 60, color: "#ffffff", bg: "#2f6db5", w: 512, h: 100, align: "center" }));
+  linkSign.position.set(58, 3.9, 31.05);
+  scene.add(linkSign);
+  // Back wall with windows on every floor, and a blue band.
+  const top = A.levels[A.levels.length - 1] + 7;
+  scene.add(at(box(W, top, 0.3, M.wall), cx, top / 2, -0.15));
+  scene.add(at(box(W, 1.6, 0.05, M.band), cx, 0.8, 0.03));
+  for (const y of A.levels)
+    for (let x = A.x0 + 3.5; x < A.x1 - 2; x += 5.5) {
+      const g = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 3.4), M.glassWin);
+      g.position.set(x, y + 4.4, 0.02);
+      scene.add(g);
+    }
+  // Upper floors, stepped back: slab, edge beam, glass rail, yellow edge, columns.
+  A.levels.forEach((y, i) => {
+    if (!i) return;
+    const d = A.slabFront[i];
+    scene.add(at(box(W, 0.45, d, M.deck), cx, y - 0.22, d / 2));
+    scene.add(at(box(W, 0.5, 0.25, M.beam), cx, y - 0.5, d));
+    scene.add(at(box(W, 0.08, 0.1, M.hazard, false), cx, y + 0.02, d - 0.05));
+    scene.add(at(new THREE.Mesh(new THREE.BoxGeometry(W - 4, 1.1, 0.05), M.glass), cx + 2, y + 0.6, d - 0.1));
+    scene.add(at(box(W - 4, 0.07, 0.1, M.frame), cx + 2, y + 1.15, d - 0.1));
+    scene.add(at(new THREE.Mesh(new THREE.BoxGeometry(0.05, 1.1, d - 1), M.glass), A.x1 - 0.1, y + 0.6, d / 2));
+    for (let x = A.x0 + 1; x <= A.x1; x += 8.3) scene.add(at(box(0.35, y - 0.4, 0.35, M.beam), x, (y - 0.4) / 2, d - 0.3));
+  });
+  // The glass lift: a shaft through every floor with a car and a glowing strip.
+  const L = A.lift;
+  const shaftH = top - 2;
+  for (const [dx, dz] of [[-1.1, -1.1], [1.1, -1.1], [-1.1, 1.1], [1.1, 1.1]]) scene.add(at(box(0.12, shaftH, 0.12, M.frame), L.x + dx, shaftH / 2, L.z + dz));
+  for (const [x, z, sx, sz] of [[L.x, L.z - 1.1, 2.2, 0.05], [L.x - 1.1, L.z, 0.05, 2.2], [L.x + 1.1, L.z, 0.05, 2.2]])
+    scene.add(at(new THREE.Mesh(new THREE.BoxGeometry(sx, shaftH, sz), M.glass), x, shaftH / 2, z));
+  scene.add(at(box(2.1, 0.15, 2.1, M.steel), L.x, 0.1, L.z));
+  scene.add(at(box(0.08, shaftH, 0.08, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x7fc8ff, emissiveIntensity: 1.6 }), false), L.x - 1.1, shaftH / 2, L.z + 1.12));
+  const liftSign = glowPlane(1.8, 0.45, textTexture("LIFT", { size: 56, color: "#111318", bg: "#f5c518", w: 256, h: 64, align: "center" }));
+  liftSign.position.set(L.x, 2.8, L.z + 1.15);
+  scene.add(liftSign);
+  // Offices that are ready for their desks.
+  for (const r of ANNEX_SOON) soonRoom(scene, M, r);
+  for (const y of A.levels) {
+    const lamp = new THREE.PointLight(0xfff3e0, 18, 16, 1.6);
+    lamp.position.set(cx, y + 6, y ? A.slabFront[A.levels.indexOf(y)] - 8 : 38);
+    scene.add(lamp);
+  }
+}
+
+/** An office with its room, sign and furniture, signed "coming soon" until its desk is built. */
+function soonRoom(scene, M, r) {
+  const w = r.x1 - r.x0;
+  const d = r.z1 - r.z0;
+  const cx = (r.x0 + r.x1) / 2;
+  const cz = (r.z0 + r.z1) / 2;
+  const openZ = r.open === "front" ? r.z1 : r.z0;
+  const backZ = r.open === "front" ? r.z0 : r.z1;
+  const facing = r.open === "front" ? 1 : -1;
+  scene.add(at(box(w, 0.1, d, new THREE.MeshPhysicalMaterial({ color: darken(r.tint, 0.55), roughness: 0.35, clearcoat: 0.5 }), false), cx, r.y + 0.05, cz));
+  for (const [x, z, sx, sz] of [[cx, backZ, w, 0.06], [r.x0, cz, 0.06, d], [r.x1, cz, 0.06, d]]) {
+    scene.add(at(new THREE.Mesh(new THREE.BoxGeometry(sx, 2.6, sz), M.glass), x, r.y + 1.4, z));
+    scene.add(at(box(sx + 0.06, 0.08, sz + 0.06, M.frame), x, r.y + 2.7, z));
+  }
+  for (const [a, b] of [[r.x0, cx - 1.4], [cx + 1.4, r.x1]]) {
+    scene.add(at(new THREE.Mesh(new THREE.BoxGeometry(b - a, 1.1, 0.05), M.glass), (a + b) / 2, r.y + 0.65, openZ));
+    scene.add(at(box(b - a, 0.07, 0.1, std(r.tint, { emissive: r.tint, emissiveIntensity: 0.4 })), (a + b) / 2, r.y + 1.2, openZ));
+  }
+  const sign = glowPlane(5.4, 1.0, textTexture(`${r.name.toUpperCase()} · SOON`, { size: 56, color: "#ffffff", bg: r.tint, w: 640, h: 120, align: "center" }));
+  sign.position.set(cx, r.y + 6.2, openZ + facing * 0.02);
+  if (facing < 0) sign.rotation.y = Math.PI;
+  scene.add(sign);
+  scene.add(at(box(0.04, 2.6, 0.04, M.steel), cx - 2.4, r.y + 7.9, openZ));
+  scene.add(at(box(0.04, 2.6, 0.04, M.steel), cx + 2.4, r.y + 7.9, openZ));
+  if (r.kind === "film") {
+    // A green screen along the far side wall, two soft lights and a camera on legs facing it.
+    scene.add(at(box(0.12, 4.2, d - 2, std(0x1fbf4a, { roughness: 0.9 })), r.x0 + 0.4, r.y + 2.2, cz));
+    scene.add(at(box(2.6, 0.1, d - 2, std(0x1fbf4a, { roughness: 0.9 }), false), r.x0 + 1.75, r.y + 0.12, cz));
+    for (const dz of [-3, 3]) {
+      scene.add(at(box(0.08, 3.4, 0.08, M.steel), r.x0 + 4.4, r.y + 1.7, cz + dz));
+      const soft = at(box(0.2, 1.0, 1.4, new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e0, emissiveIntensity: 1.4 })), r.x0 + 4.4, r.y + 3.6, cz + dz);
+      soft.rotation.y = dz < 0 ? -0.5 : 0.5;
+      scene.add(soft);
+    }
+    scene.add(at(box(0.6, 0.6, 0.9, std(0x15171b)), r.x1 - 2.6, r.y + 2.0, cz));
+    for (const a of [0, 2.1, 4.2]) scene.add(at(box(0.06, 1.9, 0.06, M.steel), r.x1 - 2.6 + Math.sin(a) * 0.4, r.y + 0.95, cz + Math.cos(a) * 0.4));
+    return;
+  }
+  if (r.kind === "trading") {
+    // A wall of price screens.
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 2; j++) {
+        const scr = glowPlane(2.0, 1.1, textTexture(["▲ +1.2%", "▼ -0.4%", "▲ +0.8%", "▲ +2.1%", "▼ -1.1%", "▲ +0.3%", "▲ +0.6%", "▼ -0.2%"][i * 2 + j], { size: 52, color: j ? "#ff6b6b" : "#3ddc84", bg: "#0b0d12", w: 256, h: 140, align: "center" }));
+        scr.position.set(r.x0 + 1.6 + i * 2.3, r.y + 3.1 + j * 1.25, backZ + facing * 0.08);
+        if (facing < 0) scr.rotation.y = Math.PI;
+        scene.add(scr);
+      }
+  }
+  for (let j = 0; j < 3; j++) {
+    const desk = new THREE.Group();
+    desk.add(at(box(2.6, 0.1, 1.1, M.desk), 0, 1.95, 0));
+    desk.add(at(box(2.4, 1.85, 0.9, M.deskBody), 0, 0.95, 0));
+    desk.add(at(box(1.5, 0.95, 0.06, M.screen), 0, 2.75, 0.3));
+    desk.add(at(box(0.08, 0.7, 0.08, M.frame), 0, 2.25, 0.34));
+    desk.position.set(r.x0 + (w * (j + 0.5)) / 3, r.y + 0.1, backZ + facing * 3.6);
+    if (facing < 0) desk.rotation.y = Math.PI;
+    scene.add(desk);
+  }
+}
 
 export function buildFactory2(L, { time = 0.3 } = {}) {
   const scene = new THREE.Group();
@@ -360,6 +492,9 @@ export function buildFactory2(L, { time = 0.3 } = {}) {
   const coreLight = new THREE.PointLight(0x8a5bff, 40, 18, 1.6);
   coreLight.position.set(52, 3.8, 41);
   scene.add(coreLight);
+
+  // The office annex.
+  buildAnnex(scene, M);
 
   // Work lights over every section.
   for (const s of plan(L)) {

@@ -15,7 +15,7 @@ import type { Flight } from "../worker-room/types";
 // The 3D model and building are plain JavaScript modules (shared with the picture renderer in scripts/).
 import * as ANIM from "./anim.js";
 import { applyPose, buildRobot, materials } from "./robot.js";
-import { BD, BW, buildFactory2, MEZZ_D, plan, UP_Y } from "./scene.js";
+import { ANNEX, BD, BW, buildFactory2, MEZZ_D, plan, UP_Y } from "./scene.js";
 
 type V3 = THREE.Vector3;
 interface Handle {
@@ -87,6 +87,34 @@ function routeBetween(a: Handle, b: Handle): V3[] {
   return pts;
 }
 
+/** Where the main floor meets the annex link, on the top aisle. */
+const HUB = new THREE.Vector3(55, 0.13, TOP_AISLE);
+const inAnnex = (h: Handle) => h.door.x > ANNEX.x0 - 1;
+
+/** From the lift's ground stop up to a room in the annex: ride to its floor, walk its corridor, in at its door. */
+function annexLeg(h: Handle): V3[] {
+  const level = ANNEX.levels.reduce((best, y, i) => (Math.abs(y - h.door.y) < Math.abs(ANNEX.levels[best]! - h.door.y) ? i : best), 0);
+  const y = h.door.y;
+  const cz = ANNEX.corridor[level]!;
+  const pts = [new THREE.Vector3(ANNEX.lift.x, 0.13, ANNEX.lift.z)];
+  if (level) pts.push(new THREE.Vector3(ANNEX.lift.x, y, ANNEX.lift.z));
+  pts.push(new THREE.Vector3(ANNEX.lift.x, y, cz), new THREE.Vector3(h.door.x, y, cz), h.door.clone(), h.home.clone());
+  return pts;
+}
+
+/** Any route, including into and out of the annex: main floor to the link, along to the lift, up, along, in. */
+function route(a: Handle, b: Handle): V3[] {
+  const inA = inAnnex(a);
+  const inB = inAnnex(b);
+  if (!inA && !inB) return routeBetween(a, b);
+  const hub: Handle = { ...a, home: HUB.clone(), door: HUB.clone() };
+  const link = new THREE.Vector3(ANNEX.lift.x, 0.13, TOP_AISLE);
+  const out = inA ? annexLeg(a).reverse() : routeBetween(a, hub);
+  const into = inB ? annexLeg(b) : routeBetween(hub, b).slice(2);
+  if (inA && inB) return [...out, ...into];
+  return inA ? [...out, link, HUB.clone(), ...into] : [...out, link, ...into];
+}
+
 function lengthOf(pts: V3[]): number {
   let n = 0;
   for (let i = 1; i < pts.length; i++) n += pts[i]!.distanceTo(pts[i - 1]!);
@@ -114,7 +142,7 @@ function framing(stop: StopId): { at: V3; size: number } {
   if (stop === "brain") return { at: new THREE.Vector3(52, 3, 41), size: 7 };
   const s = plan({ TEAMS }).find((p: { team: { id: string } }) => p.team.id === stop);
   if (s) return { at: new THREE.Vector3((s.x0 + s.x1) / 2, s.y + 2.5, (s.z0 + s.z1) / 2 + 1), size: 9 };
-  return { at: new THREE.Vector3(BW / 2, 3, BD / 2), size: 27 };
+  return { at: new THREE.Vector3(ANNEX.x1 / 2 + 1, 5, BD / 2), size: 33 };
 }
 
 export function Factory3D({ room, stop, onFail }: { room: LiveRoom; stop: StopId; onFail: () => void }) {
@@ -149,11 +177,11 @@ export function Factory3D({ room, stop, onFail }: { room: LiveRoom; stop: StopId
     scene.environmentIntensity = 0.8;
     scene.add(new THREE.HemisphereLight(0xf2f6ff, 0x6a706c, 1.3));
     const sun = new THREE.DirectionalLight(0xffffff, 2.6);
-    sun.position.set(BW / 2 + 8, 50, BD / 2 + 14);
-    sun.target.position.set(BW / 2, 0, BD / 2);
+    sun.position.set(ANNEX.x1 / 2 + 8, 60, BD / 2 + 14);
+    sun.target.position.set(ANNEX.x1 / 2, 0, BD / 2);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(sun.shadow.camera, { left: -50, right: 50, top: 48, bottom: -48, near: 1, far: 140 });
+    Object.assign(sun.shadow.camera, { left: -64, right: 64, top: 56, bottom: -56, near: 1, far: 170 });
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.02;
     scene.add(sun, sun.target);
@@ -246,8 +274,8 @@ export function Factory3D({ room, stop, onFail }: { room: LiveRoom; stop: StopId
         bot.root.visible = true;
         (bot.card.material as THREE.MeshStandardMaterial).color.set(f.kind === "done" ? "#ffffff" : f.tint);
         (bot.card.material as THREE.MeshStandardMaterial).emissive.set(f.kind === "done" ? "#ffffff" : f.tint);
-        const route = routeBetween(a, b);
-        walkers.set(f.id, { id: f.id, bot, route, length: lengthOf(route), start: t, card: bot.card });
+        const path = route(a, b);
+        walkers.set(f.id, { id: f.id, bot, route: path, length: lengthOf(path), start: t, card: bot.card });
       }
       for (const w of walkers.values()) {
         const d = (t - w.start) * WALK_SPEED;

@@ -5,7 +5,7 @@ import type { AgentKey } from "@attentionos/core";
  * the Chief of Staff on the dais. Team order is the order work moves around the room (clockwise from the Chief).
  */
 
-export type TeamId = "research" | "planning" | "scripting" | "editing" | "publishing" | "inbox" | "stores" | "marketing" | "sports" | "websites";
+export type TeamId = "research" | "planning" | "scripting" | "editing" | "publishing" | "inbox" | "stores" | "marketing" | "sports" | "websites" | "email";
 
 export type RobotId =
   | "trend" | "rival" | "transcript"
@@ -17,7 +17,8 @@ export type RobotId =
   | "storecheck" | "custmail" | "orders"
   | "picks" | "postideas" | "promo"
   | "linewatch" | "edgefinder" | "parlays"
-  | "mapscout" | "sitebuilder" | "pitcher";
+  | "mapscout" | "sitebuilder" | "pitcher"
+  | "mailsort" | "replydraft" | "junklist";
 
 export interface Team {
   id: TeamId;
@@ -47,6 +48,7 @@ export const TEAMS: readonly Team[] = [
   { id: "marketing", agent: "marketer", name: "Marketing", line: "Marketing picks products to push and writes the promos.", tint: "#f0a04b", ticket: "Promo", robots: ["picks", "postideas", "promo"] },
   { id: "sports", agent: "sports_analyst", name: "Sports", line: "Sports finds the best picks and checks yours. Its own space.", tint: "#2fd08a", ticket: "Pick", robots: ["linewatch", "edgefinder", "parlays"] },
   { id: "websites", agent: "web_builder", name: "Websites", line: "Websites finds businesses with no website and builds them one. Its own space.", tint: "#ff7a45", ticket: "Site", robots: ["mapscout", "sitebuilder", "pitcher"] },
+  { id: "email", agent: "email_assistant", name: "Email", line: "Email sorts your inbox every morning. In the office annex.", tint: "#3b82f6", ticket: "Mail", robots: ["mailsort", "replydraft", "junklist"] },
 ];
 
 export const ROBOT_NAME: Record<RobotId, string> = {
@@ -80,6 +82,9 @@ export const ROBOT_NAME: Record<RobotId, string> = {
   mapscout: "Map Scout",
   sitebuilder: "Site Builder",
   pitcher: "Pitch and Invoice",
+  mailsort: "Mail Sorter",
+  replydraft: "Reply Drafter",
+  junklist: "Junk List",
 };
 
 export const TEAM_BY_AGENT: Record<string, Team> = Object.fromEntries(TEAMS.map((t) => [t.agent, t]));

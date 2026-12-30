@@ -10,6 +10,7 @@ import { CrossPoster, Scheduler, Thumbnails } from "./publishing";
 import { PostIdeas, ProductPicks, PromoEmail } from "./marketing";
 import { EdgeFinder, LineWatch, ParlayBuilder } from "./sports";
 import { MapScout, PitchInvoice, SiteBuilder } from "./websites";
+import { JunkList, MailSorter, ReplyDrafter } from "./email";
 import { CompetitorWatch, TranscriptReader, TrendScout } from "./research";
 import { HookWriter, ScriptWriter, VoiceCheck } from "./scripting";
 import { CustomerService, OrderLookup, StoreCheck } from "./stores";
@@ -45,4 +46,7 @@ export const SCENES: Record<RobotId, ComponentType<SceneProps>> = {
   mapscout: MapScout,
   sitebuilder: SiteBuilder,
   pitcher: PitchInvoice,
+  mailsort: MailSorter,
+  replydraft: ReplyDrafter,
+  junklist: JunkList,
 };
