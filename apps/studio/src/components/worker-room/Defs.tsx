@@ -22,6 +22,11 @@ export function Defs() {
         <stop offset="0" stopColor={P.amber} stopOpacity={0.42} />
         <stop offset="1" stopColor={P.amber} stopOpacity={0} />
       </radialGradient>
+      <linearGradient id="wr-window-sky" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor="#0f1a33" />
+        <stop offset="0.7" stopColor="#1d2a4a" />
+        <stop offset="1" stopColor="#3a3350" />
+      </linearGradient>
       <radialGradient id="wr-glow-lamp">
         <stop offset="0" stopColor="#ffb547" stopOpacity={0.22} />
         <stop offset="0.6" stopColor="#ffb547" stopOpacity={0.06} />
