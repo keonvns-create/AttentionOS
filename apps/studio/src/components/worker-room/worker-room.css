@@ -1469,3 +1469,17 @@
     animation: none;
   }
 }
+
+/* The real 3D factory fills the room behind the overlays. */
+.wr .wr-3d {
+  position: absolute;
+  inset: 0;
+}
+.wr .wr-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.wr .wr-view {
+  margin-right: 10px;
+}

@@ -13,6 +13,7 @@ import { Core } from "./Core";
 import { Racks, RACKS_DEPTH } from "./Decor";
 import { Defs } from "./Defs";
 import { Flights } from "./Flights";
+import { Factory3D } from "../factory3d/Factory3D";
 import { Pipeline } from "./Pipeline";
 import { grouped, iso } from "./iso";
 import { anchor, CHIEF, CORE, FRAMES, ROOM_TALL, SPOTS, VIEW, type Place, type StopId } from "./layout";
@@ -73,6 +74,7 @@ export function WorkerRoom({ feed, full, hold: startHeld = false, framed = false
   const { snapshot } = useLive();
   const still = useShowcaseReduced();
   const room = useLiveRoom(still);
+  const [view, setView] = useRoomView();
   const tour = useTour(startHeld, still);
   const box = useRef<HTMLDivElement>(null);
   const size = useSize(box);
@@ -155,6 +157,7 @@ export function WorkerRoom({ feed, full, hold: startHeld = false, framed = false
   return (
     <div className={`wr${still ? " is-still" : ""}${framed ? " is-framed" : ""}`} onKeyDown={onKey} tabIndex={0} aria-label="Worker room. Arrow keys move the camera, H holds the wide shot.">
       <div className="wr-room" ref={box}>
+        {view === "3d" ? <Factory3D room={room} stop={stop.id} onFail={() => setView("flat")} /> : null}
         <div
           className="wr-stage"
           style={{
@@ -162,7 +165,7 @@ export function WorkerRoom({ feed, full, hold: startHeld = false, framed = false
             height: VIEW.h,
             transform: `translate(${pose.tx.toFixed(2)}px, ${pose.ty.toFixed(2)}px) scale(${pose.k.toFixed(4)})`,
             transitionDuration: still || !armed ? "0ms" : `${MOVE_MS}ms`,
-            visibility: ready ? "visible" : "hidden",
+            visibility: ready && view === "flat" ? "visible" : "hidden",
           }}
         >
           <CoversContext.Provider value={covers}>
@@ -194,6 +197,9 @@ export function WorkerRoom({ feed, full, hold: startHeld = false, framed = false
           <span>{name || "Your studio"}</span>
         </div>
         <div className="wr-top-right">
+          <button type="button" className="wr-hold wr-view" aria-pressed={view === "3d"} onClick={() => setView(view === "3d" ? "flat" : "3d")}>
+            {view === "3d" ? "Flat view" : "3D factory"}
+          </button>
           <div className="wr-live" aria-live="polite">
             <i className={`wr-live-dot${room.working ? " is-on" : ""}`} />
             <b className="wr-num">{room.working}</b>
@@ -229,6 +235,28 @@ export function WorkerRoom({ feed, full, hold: startHeld = false, framed = false
 }
 
 type Room = ReturnType<typeof useLiveRoom>;
+
+/** Which view of the room to show, remembered on this device: the real 3D factory (the default) or the flat drawing. */
+function useRoomView(): ["3d" | "flat", (v: "3d" | "flat") => void] {
+  const [view, setViewState] = useState<"3d" | "flat">("3d");
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("aos-room-view");
+      if (saved === "flat" || saved === "3d") setViewState(saved);
+    } catch {
+      // Storage can be unavailable; the default stands.
+    }
+  }, []);
+  const setView = useCallback((v: "3d" | "flat") => {
+    setViewState(v);
+    try {
+      window.localStorage.setItem("aos-room-view", v);
+    } catch {
+      // Not remembered this time.
+    }
+  }, []);
+  return [view, setView];
+}
 
 function isLive(id: StopId, room: Room): boolean {
   if (id === "chief") return room.chief.state === "working";
