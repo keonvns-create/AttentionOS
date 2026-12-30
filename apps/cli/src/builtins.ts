@@ -21,6 +21,7 @@ registerBuiltins({
   "@attentionos/module-marketing": () => import("@attentionos/module-marketing"),
   "@attentionos/module-sports": () => import("@attentionos/module-sports"),
   "@attentionos/module-websites": () => import("@attentionos/module-websites"),
+  "@attentionos/module-email": () => import("@attentionos/module-email"),
   "@attentionos/module-trial-reels": () => import("@attentionos/module-trial-reels"),
   "@attentionos/provider-analytics-csv": () => import("@attentionos/provider-analytics-csv"),
   "@attentionos/provider-asr-whispercpp": () => import("@attentionos/provider-asr-whispercpp"),

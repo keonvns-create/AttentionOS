@@ -79,6 +79,7 @@
     "@attentionos/module-marketing": "workspace:*",
     "@attentionos/module-sports": "workspace:*",
     "@attentionos/module-websites": "workspace:*",
+    "@attentionos/module-email": "workspace:*",
     "@attentionos/module-trial-reels": "workspace:*",
     "@attentionos/provider-analytics-csv": "workspace:*",
     "@attentionos/provider-asr-whispercpp": "workspace:*",

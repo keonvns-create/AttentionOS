@@ -16,7 +16,7 @@ export type AgentInfo = {
   studioLink?: { href: string; label: string };
 };
 
-export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager", "marketer", "sports_analyst", "web_builder"];
+export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager", "marketer", "sports_analyst", "web_builder", "email_assistant"];
 
 export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
   chief_of_staff: {
@@ -124,7 +124,16 @@ export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
     about: "Its own space. Every night it searches map listings in your area for tow trucks, plumbers, locksmiths, mobile mechanics, landscapers and house cleaners with real customers and no website, builds each one a site, and by morning has a text ready that sends the owner the link with your price. When they say yes it drafts the invoice. Nothing is texted or billed without your yes: you send each one yourself.",
     owns: ["Finding businesses with no website", "A site for each", "Pitch texts", "Invoices"],
     jobs: [{ id: "websites.find", label: "Find businesses and build sites now", description: "Searches map listings and builds a site for each new find. Uses map search and AI.", ai: true }],
+  },  email_assistant: {
+    key: "email_assistant",
+    name: "Email Assistant",
+    monogram: "Em",
+    role: "Sorts your email every morning",
+    about: "Reads your own inbox every morning and sends you one short note: what's important (bills, orders, accounts, keys and codes), who is waiting on your reply, and what's just to know. It saves reply drafts in your Drafts and puts the junk on a list for your yes. On yes the junk moves to Trash, which Gmail keeps 30 days. It never sends an email and never deletes anything for good.",
+    owns: ["Morning email note", "Reply drafts", "Junk list for your yes"],
+    jobs: [{ id: "email.morning-sort", label: "Sort my email now", description: "Reads new email and sorts it. Uses AI.", ai: true }],
   },
+
 
 };
 

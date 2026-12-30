@@ -239,6 +239,9 @@ importers:
       '@attentionos/module-editing':
         specifier: workspace:*
         version: link:../../modules/editing
+      '@attentionos/module-email':
+        specifier: workspace:*
+        version: link:../../modules/email
       '@attentionos/module-knowledge':
         specifier: workspace:*
         version: link:../../modules/knowledge
@@ -486,6 +489,18 @@ importers:
       '@attentionos/module-research':
         specifier: workspace:*
         version: link:../research
+      zod:
+        specifier: ^4.6.5
+        version: 4.6.5
+
+  modules/email:
+    dependencies:
+      '@attentionos/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@attentionos/db':
+        specifier: workspace:*
+        version: link:../../packages/db
       zod:
         specifier: ^4.6.5
         version: 4.6.5

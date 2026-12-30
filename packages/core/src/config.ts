@@ -74,9 +74,11 @@ export const configSchema = z.object({
     odds: providerChoice(["none", "theoddsapi"] as const, "none"),
     /** Public map listings, read by the website desk to find businesses with no website. */
     places: providerChoice(["none", "google"] as const, "none"),
+    /** The owner's own email, read by the email assistant. Separate from the customer inbox (`mailbox`). */
+    personalMail: providerChoice(["none", "imap"] as const, "none"),
   }).default({
     publisher: "zernio", inbox: "zernio", ownAnalytics: "zernio", scraper: "apify", asr: "whispercpp",
-    renderer: "cut", imageGen: "none", notifier: "telegram", crm: "lite", storage: "local", commerce: "none", mailbox: "none", odds: "none", places: "none",
+    renderer: "cut", imageGen: "none", notifier: "telegram", crm: "lite", storage: "local", commerce: "none", mailbox: "none", odds: "none", places: "none", personalMail: "none",
   }),
 
   /**

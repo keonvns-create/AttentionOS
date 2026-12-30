@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { parseConfig, silentLogger } from "@attentionos/core";
-import { buildDraft, create, parseMessage, stripQuoted, type ImapSession } from "../src/index.ts";
+import { buildDraft, create, createPersonalMail, parseMessage, stripQuoted, type ImapSession } from "../src/index.ts";
 
 const raw = (headers: string[], body: string) => Buffer.from([...headers, "", body].join("\r\n"));
 const customer = raw([
@@ -73,5 +73,41 @@ describe("imap mailbox", () => {
   it("strips quoted lines and encodes non-ASCII subjects", () => {
     expect(stripQuoted("Thanks!\n> old\n-----Original Message-----\nmore")).toBe("Thanks!");
     expect(buildDraft("a@b.example", { to: "c@d.example", subject: "Café order", text: "ok" }, new Date(0))).toContain("Subject: =?UTF-8?B?");
+  });
+});
+
+describe("moving mail to Trash and the personal inbox", () => {
+  it("moves messages by Message-ID and never touches bad ids", async () => {
+    const moved: string[][] = [];
+    const session: ImapSession = {
+      fetchSince: async () => [],
+      appendDraft: async () => {},
+      trashByMessageId: async (ids) => { moved.push(ids); return { trashed: ids.length, notFound: 0 }; },
+      close: async () => {},
+    };
+    const mailbox = create({
+      secret: (n) => ({ MAILBOX_ADDRESS: "help@examplebrand.example", MAILBOX_APP_PASSWORD: "pw" })[n],
+      config: parseConfig({ providers: { mailbox: "imap" } }),
+      log: silentLogger,
+      connect: async () => session,
+    })!;
+    expect(await mailbox.trash!(["<a1@deals.example>", "<a1@deals.example>", "not an id", ""])).toEqual({ trashed: 1, notFound: 0 });
+    expect(moved).toEqual([["<a1@deals.example>"]]);
+    expect(await mailbox.trash!(["nope"])).toEqual({ trashed: 0, notFound: 0 });
+  });
+
+  it("reads the personal inbox with its own secrets, only when chosen", async () => {
+    const seen: { user?: string } = {};
+    const opts = (personalMail: "imap" | "none") => ({
+      secret: (n: string) => ({ PERSONAL_MAIL_ADDRESS: "Owner@Demo.example", PERSONAL_MAIL_APP_PASSWORD: "pw", MAILBOX_ADDRESS: "help@examplebrand.example" })[n],
+      config: parseConfig({ providers: { personalMail } }),
+      log: silentLogger,
+      connect: async (o: { user: string }) => { seen.user = o.user; return { fetchSince: async () => [], appendDraft: async () => {}, close: async () => {} }; },
+    });
+    expect(createPersonalMail(opts("none"))).toBeUndefined();
+    const personal = createPersonalMail(opts("imap"))!;
+    expect(personal.address()).toBe("owner@demo.example");
+    await personal.listMessages({ since: new Date().toISOString() });
+    expect(seen.user).toBe("owner@demo.example");
   });
 });

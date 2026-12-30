@@ -1,0 +1,19 @@
+{
+  "name": "@attentionos/module-email",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Email assistant for the owner's own inbox: a morning sort, reply drafts and a junk list that waits for the owner's yes before anything moves to Trash. Never sends or deletes for good.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@attentionos/core": "workspace:*",
+    "@attentionos/db": "workspace:*",
+    "zod": "^4.6.5"
+  }
+}

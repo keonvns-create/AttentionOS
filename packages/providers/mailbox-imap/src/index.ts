@@ -19,6 +19,9 @@ import {
  */
 
 export const MAILBOX_SECRETS = { address: "MAILBOX_ADDRESS", password: "MAILBOX_APP_PASSWORD", host: "MAILBOX_IMAP_HOST" } as const;
+/** The owner's own email, read by the email assistant: same adapter, its own secrets. */
+export const PERSONAL_MAIL_SECRETS = { address: "PERSONAL_MAIL_ADDRESS", password: "PERSONAL_MAIL_APP_PASSWORD", host: "PERSONAL_MAIL_IMAP_HOST" } as const;
+type SecretNames = { address: string; password: string; host: string };
 const PROVIDER = "mailbox-imap";
 const MAX_SOURCE_BYTES = 2_000_000;
 
@@ -28,6 +31,8 @@ export type ImapSession = {
   fetchSince(since: Date, limit: number): Promise<Buffer[]>;
   /** Appends a message to the Drafts folder, flagged as a draft. */
   appendDraft(source: string): Promise<void>;
+  /** Moves INBOX messages with these Message-IDs to the Trash folder. Never expunges. */
+  trashByMessageId?(messageIds: string[]): Promise<{ trashed: number; notFound: number }>;
   close(): Promise<void>;
 };
 export type ImapConnect = (opts: { host: string; user: string; pass: string }) => Promise<ImapSession>;
@@ -63,6 +68,28 @@ const connectImap: ImapConnect = async ({ host, user, pass }) => {
       const boxes = await client.list();
       const drafts = boxes.find((b) => b.specialUse === "\\Drafts")?.path ?? "Drafts";
       await client.append(drafts, source, ["\\Draft", "\\Seen"]);
+    },
+    async trashByMessageId(ids) {
+      const boxes = await client.list();
+      const trashPath = boxes.find((b) => b.specialUse === "\\Trash")?.path;
+      if (!trashPath) throw new Error("This mailbox has no Trash folder");
+      const lock = await client.getMailboxLock("INBOX");
+      let trashed = 0;
+      let notFound = 0;
+      try {
+        for (const id of ids) {
+          const uids = (await client.search({ header: { "message-id": id } }, { uid: true })) || [];
+          if (!uids.length) {
+            notFound++;
+            continue;
+          }
+          await client.messageMove(uids, trashPath, { uid: true });
+          trashed += uids.length;
+        }
+      } finally {
+        lock.release();
+      }
+      return { trashed, notFound };
     },
     async close() {
       await client.logout().catch(() => client.close());
@@ -128,14 +155,15 @@ export function buildDraft(from: string, d: MailDraft, now: Date): string {
   return lines.join("\r\n");
 }
 
-export function createImapMailbox(opts: MailboxCreateOptions): Mailbox {
-  const user = opts.secret(MAILBOX_SECRETS.address)?.trim().toLowerCase();
-  const pass = opts.secret(MAILBOX_SECRETS.password)?.replace(/\s+/g, "");
-  const host = opts.secret(MAILBOX_SECRETS.host)?.trim() || "imap.gmail.com";
+export function createImapMailbox(opts: MailboxCreateOptions, names: SecretNames = MAILBOX_SECRETS): Mailbox {
+  const user = opts.secret(names.address)?.trim().toLowerCase();
+  const pass = opts.secret(names.password)?.replace(/\s+/g, "");
+  const host = opts.secret(names.host)?.trim() || "imap.gmail.com";
+  const MAILBOX_SECRETS = names;
   const connect = opts.connect ?? connectImap;
 
   async function session<T>(fn: (s: ImapSession) => Promise<T>): Promise<T> {
-    if (!user) throw new ProviderError(PROVIDER, "auth", `Set ${MAILBOX_SECRETS.address} to the email address customers write to.`);
+    if (!user) throw new ProviderError(PROVIDER, "auth", `Set ${MAILBOX_SECRETS.address} to the email address to read.`);
     if (!pass) throw new ProviderError(PROVIDER, "auth", `Set ${MAILBOX_SECRETS.password} to an app password for ${user}.`);
     let s: ImapSession;
     try {
@@ -183,6 +211,15 @@ export function createImapMailbox(opts: MailboxCreateOptions): Mailbox {
       return out.sort((a, b) => a.date.localeCompare(b.date));
     },
 
+    async trash(messageIds) {
+      const ids = [...new Set(messageIds.map((m) => m.trim()).filter((m) => /^<?[^\s<>]+@[^\s<>]+>?$/.test(m)))];
+      if (!ids.length) return { trashed: 0, notFound: 0 };
+      return session(async (s) => {
+        if (!s.trashByMessageId) throw new ProviderError(PROVIDER, "invalid_request", "This mailbox can't move mail to Trash.");
+        return s.trashByMessageId(ids);
+      });
+    },
+
     async saveDraft(draft) {
       if (!/^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(draft.to)) throw new ProviderError(PROVIDER, "invalid_request", "That reply has no valid address to go to.");
       const source = buildDraft(user ?? "", draft, new Date());
@@ -196,3 +233,8 @@ export function create(opts: MailboxCreateOptions): Mailbox | undefined {
   return opts.config.providers.mailbox === "imap" ? createImapMailbox(opts) : undefined;
 }
 export const createMailbox = create;
+
+/** The owner's own email for the email assistant, picked by `config.providers.personalMail`. */
+export function createPersonalMail(opts: MailboxCreateOptions): Mailbox | undefined {
+  return opts.config.providers.personalMail === "imap" ? createImapMailbox(opts, PERSONAL_MAIL_SECRETS) : undefined;
+}

@@ -36,6 +36,7 @@ Install it from Claude Code:
 | `attention:chief-of-staff` | The owner's single point of contact. Use for the morning brief, the approvals queue, routing a free-form request to the right specialist, q… |
 | `attention:community` | Conversations. Use to triage DMs and comments (hot, warm, cold), draft replies in the owner's voice, manage keyword-to-DM automations and l… |
 | `attention:copywriter` | Words. Use to write or revise video scripts, hooks, per-platform captions, carousel copy, text posts and lead-magnet guides in the owner's … |
+| `attention:email-assistant` | The email assistant for the owner's own inbox. Use for "check my email", "anything important", "did my key come", who is waiting on a reply… |
 | `attention:marketer` | Store marketing. Use for "what should I promote?", this week's product picks, product post ideas and the promo email draft. Picks and write… |
 | `attention:publisher` | Distribution. Use to schedule approved content, cross-post or backfill to other platforms, build tracked links and run a dry run of the wee… |
 | `attention:sports-analyst` | The sports desk, its own space apart from the content team. Use for today's best picks, "is this pick good", entries and parlays, Polymarke… |
@@ -53,6 +54,7 @@ Install it from Claude Code:
 | `edit-notes` | editing | How the owner gives edit notes and how the Art Director applies them. Covers spoken notes while filming ("cut that", "editor, cut"), cut-li… |
 | `media-hunt` | editing | Find license-clean B-roll, screenshots and stills for an edit, with a provenance log and hard budgets (at most 8 stills and 6 loops per vid… |
 | `reel-editor` | editing | Plan a vertical short (Reels, TikTok, Shorts) from an approved cut list. The Art Director writes an EditPlan from a format template, the tr… |
+| `email-desk` | email | The email assistant for the owner's own inbox. Use for "check my email", "anything important", "did my key come", "who do I need to answer"… |
 | `post-mortem` | learn | Write a post-mortem for one post (breakout, flop or new best) with wins and losses at the same depth. Used by the learn.post-mortem job and… |
 | `weekly-briefing` | learn | Turn the weekly numbers into a short plain-language summary with up to three things to focus on next week. Used by the learn.weekly-briefin… |
 | `marketing-desk` | marketing | Plan the week's store marketing (which products to push, short-video post ideas, a promo email draft) and answer the owner's questions abou… |

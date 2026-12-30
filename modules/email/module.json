@@ -1,0 +1,15 @@
+{
+  "id": "email",
+  "name": "Email",
+  "description": "The email assistant for your own inbox: every morning it reads your new email, tells you what matters and what needs a reply, saves reply drafts in your Drafts, and shows you the junk it would move to Trash. Nothing goes to Trash until you say yes, nothing is deleted for good, and it never sends an email.",
+  "agent": "email_assistant",
+  "tier": "opt-in",
+  "level": 1,
+  "dependsOn": [],
+  "requiredProviders": ["personalMail"],
+  "optionalProviders": ["notifier"],
+  "schedules": {
+    "email.morning-sort": "41 6 * * *"
+  },
+  "requiresAcknowledgement": []
+}

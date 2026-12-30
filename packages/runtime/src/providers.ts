@@ -41,6 +41,7 @@ export const PROVIDER_PACKAGES: Record<ProviderKind, Record<string, string>> = {
   mailbox: { imap: "mailbox-imap" },
   odds: { theoddsapi: "odds-theoddsapi" },
   places: { google: "places-google" },
+  personalMail: { imap: "mailbox-imap" },
 };
 
 /** Trend source kinds (brand/sources.yaml) → package. */
@@ -67,6 +68,7 @@ const REQUIRED_METHODS: Record<ProviderKind, string[]> = {
   mailbox: ["address", "listMessages", "saveDraft", "health"],
   odds: ["listEvents", "eventProps", "gameLines", "scores", "usage", "health"],
   places: ["search", "health"],
+  personalMail: ["address", "listMessages", "saveDraft", "health"],
 };
 
 const KIND_FACTORY: Record<ProviderKind, string> = {
@@ -83,6 +85,7 @@ const KIND_FACTORY: Record<ProviderKind, string> = {
   mailbox: "createMailbox",
   odds: "createOdds",
   places: "createPlaces",
+  personalMail: "createPersonalMail",
 };
 
 export function implementsKind(value: unknown, kind: ProviderKind): boolean {

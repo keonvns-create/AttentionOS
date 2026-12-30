@@ -486,6 +486,8 @@ export const KNOWN_KEYS: KeyInfo[] = [
   { name: "MAILBOX_IMAP_HOST", label: "Customer email server", purpose: "Only if it isn't Gmail (default imap.gmail.com).", where: "Your email provider's IMAP settings", editable: true },
   { name: "ODDS_API_KEY", label: "Sports odds key", purpose: "Lets the sports desk read player lines and prices from PrizePicks, Underdog, DraftKings Pick6, Polymarket and the big sportsbooks. Read only: it can't place anything.", where: "the-odds-api.com → Get API key (free plan, or $30 a month for full daily slates)", editable: true },
   { name: "GOOGLE_PLACES_API_KEY", label: "Map listings key", purpose: "Lets the website desk search Google Maps listings for local businesses with no website. Read only: it can't change a listing or contact anyone.", where: "console.cloud.google.com → APIs & Services → turn on Places API (New) → Credentials → Create API key (monthly free usage covers a lot)", editable: true },
+  { name: "PERSONAL_MAIL_ADDRESS", label: "Your personal email address", purpose: "The inbox the email assistant sorts each morning. It reads, saves drafts and moves junk to Trash only after your yes. It can't send.", where: "Your own Gmail address", editable: true },
+  { name: "PERSONAL_MAIL_APP_PASSWORD", label: "Personal email app password", purpose: "Lets the email assistant read your personal inbox. Use an app password, never your real Gmail password.", where: "myaccount.google.com/apppasswords (needs 2-Step Verification on)", editable: true },
   { name: "ATTENTIONOS_WEBHOOK_SECRET", label: "Webhook secret", purpose: "Lets the worker verify incoming webhooks.", where: "Your publishing provider's webhook settings", editable: true },
   { name: "ATTENTIONOS_STUDIO_TOKEN", label: "Studio access key", purpose: "Sign-in for Studio when it asks for one (on a server or behind a proxy).", where: "Created by `attentionos up`", editable: false },
 ];
@@ -627,6 +629,7 @@ export const PROVIDER_KEYS: Record<string, Record<string, string[]>> = {
   mailbox: { none: [], imap: ["MAILBOX_ADDRESS", "MAILBOX_APP_PASSWORD"] },
   odds: { none: [], theoddsapi: ["ODDS_API_KEY"] },
   places: { none: [], google: ["GOOGLE_PLACES_API_KEY"] },
+  personalMail: { none: [], imap: ["PERSONAL_MAIL_ADDRESS", "PERSONAL_MAIL_APP_PASSWORD"] },
 };
 
 export const PROVIDER_LABELS: Record<string, string> = {
@@ -644,4 +647,5 @@ export const PROVIDER_LABELS: Record<string, string> = {
   mailbox: "Customer email inbox",
   odds: "Sports odds",
   places: "Map listings",
+  personalMail: "Your personal email",
 };

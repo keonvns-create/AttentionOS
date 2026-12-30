@@ -438,6 +438,11 @@ export interface Mailbox extends ProviderBase {
   listMessages(opts: { since: string; limit?: number }): Promise<MailMessage[]>;
   /** Saves a reply in the mailbox's Drafts folder. */
   saveDraft(draft: MailDraft): Promise<{ saved: true }>;
+  /**
+   * Moves inbox messages (by their Message-ID) to the mailbox's Trash, where the mail service keeps them for a while
+   * (Gmail: 30 days) and they can be moved back. Never deletes for good. Optional: not every adapter offers it.
+   */
+  trash?(messageIds: string[]): Promise<{ trashed: number; notFound: number }>;
 }
 
 export type SportsEvent = { id: string; sport: string; startsAt: string; home: string; away: string };
@@ -521,4 +526,6 @@ export type ProviderRegistry = {
   mailbox?: Mailbox;
   odds?: SportsOdds;
   places?: Places;
+  /** The owner's own email (not the customer inbox), read by the email assistant. */
+  personalMail?: Mailbox;
 };
