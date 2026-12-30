@@ -86,3 +86,13 @@ describe("deterministic brief composer", () => {
     );
   });
 });
+
+describe("the business desks in the brief", () => {
+  it("lists what each desk did, and leaves the section out when none did anything", () => {
+    const base = { date: "2026-12-30", dayLabel: "Wednesday", filmToday: [], approvals: { total: 0, items: [] }, scheduledToday: [], yesterday: { published: [], leads: 0, hotConversations: 0 }, alerts: [] };
+    const withDesks = composeBrief({ ...base, desks: [{ desk: "Web Builder", line: "Built a site for Demo Towing Co" }, { desk: "Trader", line: "No setups on 9 symbols today" }] });
+    const s = withDesks.sections.find((x) => x.name.startsWith("Your desks"));
+    expect(s?.lines).toEqual(["Web Builder: Built a site for Demo Towing Co", "Trader: No setups on 9 symbols today"]);
+    expect(composeBrief({ ...base, desks: [] }).sections.some((x) => x.name.startsWith("Your desks"))).toBe(false);
+  });
+});

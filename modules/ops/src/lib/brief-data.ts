@@ -18,6 +18,9 @@ async function safe<T>(ws: WorkspaceContext, part: string, fn: () => Promise<T>,
   }
 }
 
+/** The business desks the brief reports on, in this order. */
+const DESK_AGENTS = ["store_manager", "marketer", "sports_analyst", "web_builder", "email_assistant", "trader"];
+
 /** "research.competitor-scan" → "competitor scan". */
 export function jobLabel(jobId: string): string {
   const name = jobId.includes(".") ? jobId.slice(jobId.indexOf(".") + 1) : jobId;
@@ -141,7 +144,21 @@ export async function loadBriefData(ws: WorkspaceContext): Promise<BriefData> {
     return { todayUsd: microToUsd(Number(rows[0]?.micro ?? 0)), dailyBudgetUsd: ws.config.budgets.dailyUsd };
   }, null);
 
-  const [f, a, s, r, al, sp] = await Promise.all([filmToday, approvals, scheduledToday, results, alerts, spend]);
+  // The business desks run on their own schedules; the brief gathers the last thing each one did.
+  const desks = safe(ws, "desks", async () => {
+    const rows = await sql<{ agent: string; message: string }[]>`
+      select distinct on (e.agent) e.agent, e.message
+        from agent_events e
+       where e.workspace_id = ${ws.id} and e.kind = 'progress' and e.ts >= ${dayAgo}
+         and e.agent in ${sql([...DESK_AGENTS])}
+       order by e.agent, e.ts desc`;
+    return rows
+      .map((r) => ({ desk: agentName(r.agent), line: r.message.slice(0, 200), order: DESK_AGENTS.indexOf(r.agent) }))
+      .sort((x, y) => x.order - y.order)
+      .map(({ desk, line }) => ({ desk, line }));
+  }, [] as { desk: string; line: string }[]);
+
+  const [f, a, s, r, al, sp, dk] = await Promise.all([filmToday, approvals, scheduledToday, results, alerts, spend, desks]);
   return {
     date: today.date,
     dayLabel: dayLabel(now, tz),
@@ -152,5 +169,6 @@ export async function loadBriefData(ws: WorkspaceContext): Promise<BriefData> {
     breakout: r.breakout,
     alerts: al,
     spend: sp,
+    desks: dk,
   };
 }

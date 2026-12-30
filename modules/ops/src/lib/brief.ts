@@ -44,6 +44,8 @@ export type BriefData = {
   breakout?: ResultItem | null;
   alerts: Alert[];
   spend?: { todayUsd: number; dailyBudgetUsd: number } | null;
+  /** What each business desk did in the last day: its name and its latest plain-language progress line. */
+  desks?: { desk: string; line: string }[];
 };
 
 export type BriefSection = { name: string; lines: string[] };
@@ -140,6 +142,8 @@ export function composeBrief(data: BriefData, opts: { mask?: (s: string) => stri
   }
   if (data.breakout) ylines.push(mask(`Best this week: ${resultLine(data.breakout)}`));
   sections.push({ name: "Results", lines: ylines });
+
+  if (data.desks?.length) sections.push({ name: "Your desks (last 24 hours)", lines: data.desks.map((d) => mask(`${d.desk}: ${d.line}`)) });
 
   const heads = data.alerts.map((a) => mask(a.text));
   if (data.spend && data.spend.dailyBudgetUsd > 0 && data.spend.todayUsd >= data.spend.dailyBudgetUsd * 0.8) {
