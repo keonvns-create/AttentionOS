@@ -23,7 +23,7 @@ export const sportsSettingsSchema = z.object({
   /** Sportsbooks whose prices set the fair chance. Apps + books are asked together; up to 10 cost one credit. */
   books: z.array(z.string().min(1).max(40)).min(2).max(7).default(["draftkings", "fanduel", "betmgm", "williamhill_us", "espnbet", "fanatics"]),
   /** Prediction markets to compare with the books on who wins each game. */
-  exchanges: z.array(z.string().min(1).max(40)).max(3).default(["polymarket_us"]),
+  exchanges: z.array(z.string().min(1).max(40)).max(3).default(["polymarket_us", "kalshi"]),
   /** Fixed payouts by number of picks, per app. Check your app: these change. */
   payouts: z.record(z.string(), z.record(z.string(), z.number().positive())).default({
     prizepicks: { "2": 3, "3": 6, "4": 10, "5": 20, "6": 37.5 },

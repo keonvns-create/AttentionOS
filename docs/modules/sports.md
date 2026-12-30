@@ -40,7 +40,7 @@ It spreads your odds credits over the month by itself (`maxCreditsPerRun`, `runs
 ## Settings
 
 `modules.sports.settings`: `sports` (NBA, NFL, NHL by default), `markets` per league, `homeApp` (`sleeper`), `apps`,
-`books`, `exchanges` (`polymarket_us`), `payouts` per app (check your app: they change), `minProb` (0.56),
+`books`, `exchanges` (`polymarket_us`, `kalshi`), `payouts` per app (check your app: they change), `minProb` (0.56),
 `minBooks` (2), `minMarketEdge` (0.03), `maxLegs` (4), `maxPerGame` (1), `hoursAhead` (20), `maxCreditsPerRun` (60),
 `runsPerDay` (1), `weeklyLimit` (0 = none), `showPicks` (8), `notify`.
 
