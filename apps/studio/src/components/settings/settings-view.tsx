@@ -26,7 +26,8 @@ export type SettingsData = {
   timezones: string[];
   modules: { id: string; name: string; description: string; tier: "core" | "default" | "opt-in"; level: number; dependsOn: string[]; requiresAcknowledgement: string[]; enabled: boolean }[];
   acknowledgements: Record<string, boolean>;
-  providers: { kind: string; label: string; choice: string; keys: { name: string; set: boolean }[] }[];
+  providers: { kind: string; label: string; choice: string; choices: string[]; keys: { name: string; set: boolean }[] }[];
+  desks: { module: string; key: string; label: string; hint: string; kind: string; value: string }[];
   budgets: { perRunUsd: number; dailyUsd: number; scrapingMonthlyUsd: number; imagesDailyUsd: number };
   keys: { name: string; label: string; purpose: string; where: string; editable: boolean; set: boolean; source: "env-file" | "environment" | null }[];
   access: {
@@ -42,6 +43,7 @@ export type SettingsData = {
 const SECTIONS = [
   ["workspace", "Workspace"],
   ["modules", "Modules"],
+  ["desks", "Desk settings"],
   ["providers", "Services"],
   ["budgets", "Budgets"],
   ["keys", "Connections and keys"],
@@ -126,6 +128,7 @@ export function SettingsView({ data }: { data: SettingsData }) {
 
       <WorkspaceSection data={data} />
       <ModulesSection data={data} />
+      <DesksSection data={data} />
       <ProvidersSection data={data} />
       <BudgetsSection data={data} />
       <Section id="keys" title="Connections and keys" description="Keys live in your workspace's .env file, never in the settings file. Studio shows which are set but never shows their values.">
@@ -316,12 +319,62 @@ function ModulesSection({ data }: { data: SettingsData }) {
   );
 }
 
+const DESK_NAMES: Record<string, string> = { websites: "Websites", trading: "Trading", sports: "Sports" };
+
+/** A few settings for each desk: area and price for Websites, risk limits for Trading, and so on. */
+function DesksSection({ data }: { data: SettingsData }) {
+  const { save, pending } = useSave();
+  const [values, setValues] = useState<Record<string, string>>(() => Object.fromEntries(data.desks.map((d) => [`${d.module}.${d.key}`, d.value])));
+  const groups = [...new Set(data.desks.map((d) => d.module))];
+  return (
+    <Section id="desks" title="Desk settings" description="What each desk works with. Saved to your settings file; the desk uses them on its next run.">
+      <div className="flex flex-col gap-4">
+        {groups.map((mod) => {
+          const fields = data.desks.filter((d) => d.module === mod);
+          const changed = fields.filter((f) => (values[`${mod}.${f.key}`] ?? "") !== f.value);
+          return (
+            <Card key={mod}>
+              <form
+                className="flex flex-col gap-5"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (changed.length) save(changed.map((f) => ({ path: `modules.${mod}.settings.${f.key}`, value: values[`${mod}.${f.key}`] ?? "" })));
+                }}
+              >
+                <div className="text-body font-medium text-fg">{DESK_NAMES[mod] ?? mod}</div>
+                <div className="grid gap-5 md:grid-cols-2">
+                  {fields.map((f) => (
+                    <Field key={f.key} label={f.label} htmlFor={`desk-${mod}-${f.key}`} hint={f.hint || undefined}>
+                      <Input
+                        id={`desk-${mod}-${f.key}`}
+                        value={values[`${mod}.${f.key}`] ?? ""}
+                        inputMode={f.kind === "money" || f.kind === "whole" ? "decimal" : undefined}
+                        onChange={(e) => setValues((v) => ({ ...v, [`${mod}.${f.key}`]: e.target.value }))}
+                      />
+                    </Field>
+                  ))}
+                </div>
+                <div className="flex justify-end">
+                  <Button type="submit" disabled={!changed.length || pending}>
+                    {pending ? "Saving…" : `Save ${DESK_NAMES[mod] ?? mod}`}
+                  </Button>
+                </div>
+              </form>
+            </Card>
+          );
+        })}
+      </div>
+    </Section>
+  );
+}
+
 function ProvidersSection({ data }: { data: SettingsData }) {
+  const { save, pending } = useSave();
   return (
     <Section
       id="providers"
       title="Services"
-      description="Which outside service does each job. To switch one, change `providers` in config/attentionos.config.ts; Checkup below tests each connection."
+      description="Which outside service does each job. Pick one to switch it; then add its key under Connections and keys. Checkup tests each connection."
     >
       <Card padded={false}>
         <ul className="divide-y divide-border">
@@ -331,7 +384,23 @@ function ProvidersSection({ data }: { data: SettingsData }) {
               <li key={p.kind} className="flex flex-wrap items-center justify-between gap-3 px-6 py-3.5">
                 <div className="min-w-0">
                   <div className="text-body text-fg">{p.label}</div>
-                  <div className="text-small text-fg-2">{p.choice === "none" ? "Off" : p.choice}</div>
+                  {p.choices.length > 1 ? (
+                    <select
+                      aria-label={`Service for ${p.label}`}
+                      className="mt-1 rounded-md border border-border bg-transparent px-2 py-1 text-small text-fg"
+                      value={p.choice}
+                      disabled={pending}
+                      onChange={(e) => save([{ path: `providers.${p.kind}`, value: e.target.value }])}
+                    >
+                      {p.choices.map((c) => (
+                        <option key={c} value={c}>
+                          {c === "none" ? "Off" : c}
+                        </option>
+                      ))}
+                    </select>
+                  ) : (
+                    <div className="text-small text-fg-2">{p.choice === "none" ? "Off" : p.choice}</div>
+                  )}
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
                   {p.keys.length === 0 ? (

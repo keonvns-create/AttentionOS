@@ -170,3 +170,24 @@ describe(".env key writing", () => {
     expect(JSON.stringify(status)).not.toContain("123:abc");
   });
 });
+
+describe("desk settings and service choices", () => {
+  it("saves a known desk setting, trimmed or rounded", () => {
+    expect(validateSetting("modules.websites.settings.area", " Chula Vista, CA ")).toEqual({ ok: true, path: ["modules", "websites", "settings", "area"], value: "Chula Vista, CA" });
+    expect(validateSetting("modules.websites.settings.price", "550")).toMatchObject({ ok: true, value: 550 });
+    expect(validateSetting("modules.trading.settings.dailyLossLimit", 150.256)).toMatchObject({ ok: true, value: 150.26 });
+  });
+
+  it("refuses unknown desk settings, bad numbers and non-https links", () => {
+    expect(validateSetting("modules.websites.settings.pitchText", "x").ok).toBe(false);
+    expect(validateSetting("modules.websites.settings.price", "-5").ok).toBe(false);
+    expect(validateSetting("modules.websites.settings.siteBaseUrl", "http://sites.example").ok).toBe(false);
+    expect(validateSetting("modules.websites.settings.siteBaseUrl", "https://sites.example")).toMatchObject({ ok: true });
+  });
+
+  it("switches a service only to a listed choice", () => {
+    expect(validateSetting("providers.places", "google")).toMatchObject({ ok: true, value: "google" });
+    expect(validateSetting("providers.places", "elsewhere").ok).toBe(false);
+    expect(validateSetting("providers.nothing", "x").ok).toBe(false);
+  });
+});

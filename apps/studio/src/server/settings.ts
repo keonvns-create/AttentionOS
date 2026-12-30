@@ -423,6 +423,26 @@ export function isTimezone(tz: string): boolean {
 }
 
 /** Validates a requested edit. Returns the clean value, or a plain-language reason it's refused. */
+/** Services Studio can switch from Settings → Services. The rest are changed in the config file. */
+export const STUDIO_PROVIDERS = ["commerce", "mailbox", "odds", "places", "personalMail", "broker"];
+
+/** The desk settings Studio can edit, shown under Settings → Desk settings. */
+export type DeskField = { module: string; key: string; label: string; hint: string; kind: "text" | "url" | "money" | "whole"; min: number; max: number };
+export const DESK_FIELDS: DeskField[] = [
+  { module: "websites", key: "area", label: "Area to search", hint: "As you'd type it into a map, like Chula Vista, CA.", kind: "text", min: 0, max: 120 },
+  { module: "websites", key: "yourName", label: "Your name", hint: "How the pitch text signs off.", kind: "text", min: 0, max: 60 },
+  { module: "websites", key: "yourBusiness", label: "Your business name", hint: "Shown small at the bottom of each site. Leave empty to leave it off.", kind: "text", min: 0, max: 80 },
+  { module: "websites", key: "price", label: "Price per site ($)", hint: "Your one-time price.", kind: "whole", min: 1, max: 100000 },
+  { module: "websites", key: "siteBaseUrl", label: "Where sites go live", hint: "Your public web address for the sites, like https://sites.example. The pitch needs it for the link.", kind: "url", min: 0, max: 200 },
+  { module: "websites", key: "paymentLink", label: "Payment link", hint: "How clients pay you, put on the invoice.", kind: "url", min: 0, max: 300 },
+  { module: "trading", key: "watchlist", label: "Watchlist", hint: "Stock symbols, separated by commas, like SPY, QQQ, NVDA.", kind: "text", min: 0, max: 300 },
+  { module: "trading", key: "maxLossPerTrade", label: "Most to lose per trade ($)", hint: "Sets the size of every trade.", kind: "money", min: 1, max: 100000 },
+  { module: "trading", key: "dailyLossLimit", label: "Daily loss limit ($)", hint: "No new trades once you're down this much today.", kind: "money", min: 1, max: 1000000 },
+  { module: "trading", key: "maxPositionUsd", label: "Most money in one trade ($)", hint: "", kind: "money", min: 10, max: 10000000 },
+  { module: "trading", key: "maxTradesPerDay", label: "Most trades per day", hint: "", kind: "whole", min: 1, max: 20 },
+  { module: "sports", key: "weeklyLimit", label: "Weekly spending limit ($)", hint: "The sports desk tells you when you pass it.", kind: "money", min: 0, max: 100000 },
+];
+
 export function validateSetting(pathStr: string, value: unknown): { ok: true; path: string[]; value: Scalar } | { ok: false; error: string } {
   const path = pathStr.split(".");
   const money = (min: number, max: number) => {
@@ -450,6 +470,25 @@ export function validateSetting(pathStr: string, value: unknown): { ok: true; pa
     case "budgets.scrapingMonthlyUsd":
     case "budgets.imagesDailyUsd":
       return money(0, 10000);
+  }
+  // Which service does a desk's job: one of the choices Studio knows keys for (content publishing stays hand-edited).
+  if (path[0] === "providers" && path.length === 2 && STUDIO_PROVIDERS.includes(path[1]!) && PROVIDER_KEYS[path[1]!]) {
+    if (typeof value !== "string" || !(value in PROVIDER_KEYS[path[1]!]!)) return { ok: false, error: "Pick one of the listed services." };
+    return { ok: true, path, value };
+  }
+  // A desk's own settings, from the list Studio shows.
+  if (path[0] === "modules" && path[2] === "settings" && path.length === 4) {
+    const f = DESK_FIELDS.find((d) => d.module === path[1] && d.key === path[3]);
+    if (!f) return { ok: false, error: `Studio doesn't edit "${pathStr}". ${HAND_EDIT}` };
+    if (f.kind === "text" || f.kind === "url") {
+      const v = typeof value === "string" ? value.trim() : "";
+      if (v.length > f.max || /[\r\n]/.test(v)) return { ok: false, error: `${f.label}: one line, up to ${f.max} characters.` };
+      if (f.kind === "url" && v && !/^https:\/\/[^\s]+$/.test(v)) return { ok: false, error: `${f.label}: a web address starting with https://` };
+      return { ok: true, path, value: v };
+    }
+    const n = typeof value === "string" ? Number(value) : value;
+    if (typeof n !== "number" || !Number.isFinite(n) || n < f.min || n > f.max) return { ok: false, error: `${f.label}: a number from ${f.min} to ${f.max}.` };
+    return { ok: true, path, value: f.kind === "whole" ? Math.round(n) : Math.round(n * 100) / 100 };
   }
   if (/^modules\.[a-z][a-z0-9-]{0,40}\.enabled$/.test(pathStr) || (path[0] === "acknowledgements" && path.length === 2 && (ACK_KEYS as readonly string[]).includes(path[1]!))) {
     if (typeof value !== "boolean") return { ok: false, error: "Expected on or off." };

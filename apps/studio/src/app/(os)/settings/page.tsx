@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/shell/page-header";
 import { SettingsView, type SettingsData } from "@/components/settings/settings-view";
 import { authSettings } from "@/server/auth";
 import { studioVersion } from "@/server/doctor";
-import { engineRoot, keyStatuses, listModules, moduleEnabled, PROVIDER_KEYS, PROVIDER_LABELS, readWorkspaceConfig } from "@/server/settings";
+import { DESK_FIELDS, STUDIO_PROVIDERS, engineRoot, keyStatuses, listModules, moduleEnabled, PROVIDER_KEYS, PROVIDER_LABELS, readWorkspaceConfig } from "@/server/settings";
 import { settingsApplyLive, settingsProblem } from "@/server/live-settings";
 import { workspace } from "@/server/workspace";
 
@@ -47,9 +47,14 @@ async function load(): Promise<SettingsData> {
       kind,
       label: PROVIDER_LABELS[kind] ?? kind,
       choice,
+      choices: STUDIO_PROVIDERS.includes(kind) ? Object.keys(PROVIDER_KEYS[kind] ?? {}) : [],
       keys: (PROVIDER_KEYS[kind]?.[choice] ?? []).map((name) => ({ name, set: isSet.get(name) ?? Boolean(env[name]) })),
     })),
     budgets: { ...config.budgets },
+    desks: DESK_FIELDS.map((f) => {
+      const raw = (config.modules[f.module]?.settings as Record<string, unknown> | undefined)?.[f.key];
+      return { ...f, value: Array.isArray(raw) ? raw.join(", ") : raw === undefined || raw === null ? "" : String(raw) };
+    }),
     keys: keys.map(({ name, label, purpose, where, editable, set, source }) => ({ name, label, purpose, where, editable, set, source })),
     access: {
       host,

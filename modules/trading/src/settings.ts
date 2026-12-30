@@ -4,7 +4,10 @@ import { z } from "zod";
 /** `config.modules.trading.settings` in the workspace config. Dollar amounts are practice money on the paper account. */
 export const tradingSettingsSchema = z.object({
   /** Stock and fund symbols to look at after each close. */
-  watchlist: z.array(z.string().regex(/^[A-Za-z.]{1,6}$/)).min(1).max(40).default(["SPY", "QQQ", "IWM", "DIA"]),
+  watchlist: z.preprocess(
+    (v) => (typeof v === "string" ? v.split(/[\s,]+/).filter(Boolean).map((x) => x.toUpperCase()) : v),
+    z.array(z.string().regex(/^[A-Za-z.]{1,6}$/)).min(1).max(40),
+  ).default(["SPY", "QQQ", "IWM", "DIA"]),
   /** Most you can lose on one trade if its stop is hit, in dollars. Sets the size of every trade. */
   maxLossPerTrade: z.number().min(1).max(100_000).default(50),
   /** Stop new trades for the day once the account is down this much since yesterday's close, in dollars. */
