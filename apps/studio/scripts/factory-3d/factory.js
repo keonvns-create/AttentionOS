@@ -128,12 +128,13 @@ const pathLen = (p) => p.slice(1).reduce((n, b, i) => n + Math.hypot(b[0] - p[i]
 
 export function buildFactory(L, { time = 0.3 } = {}) {
   const scene = new THREE.Group();
+  const BD = L.D + 15;
   const tint = Object.fromEntries(L.TEAMS.map((t) => [t.id, t.tint]));
   const mats = {
-    floor: std(0x3a3e46, { roughness: 0.92 }),
-    slab: std(0x15171b),
-    wall: std(0x24272e, { roughness: 0.85 }),
-    wallTrim: std(0x30343d),
+    floor: new THREE.MeshPhysicalMaterial({ color: 0x9aa39f, roughness: 0.32, metalness: 0.0, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
+    slab: std(0x5a5f66),
+    wall: std(0xd9dde2, { roughness: 0.7 }),
+    wallTrim: std(0x2f6db5, { roughness: 0.6 }),
     frame: std(0x2c3038, { metalness: 0.4, roughness: 0.5 }),
     belt: std(0x111216, { roughness: 0.6 }),
     roller: std(0x5a606b, { metalness: 0.7, roughness: 0.35 }),
@@ -144,27 +145,31 @@ export function buildFactory(L, { time = 0.3 } = {}) {
     deskTop: std(0x40454f, { roughness: 0.4, metalness: 0.2 }),
     screen: new THREE.MeshStandardMaterial({ color: 0x0b0d12, roughness: 0.25, metalness: 0.3 }),
     pole: std(0x5a606b, { metalness: 0.6, roughness: 0.4 }),
-    glass: new THREE.MeshStandardMaterial({ color: 0x1b2a4c, emissive: 0x16284d, emissiveIntensity: 0.9, roughness: 0.15, metalness: 0.3 }),
-    mullion: std(0x1a1c21, { metalness: 0.5 }),
+    glass: new THREE.MeshStandardMaterial({ color: 0xcfe6ff, emissive: 0xbfdcff, emissiveIntensity: 1.1, roughness: 0.1, metalness: 0.1 }),
+    mullion: std(0x6d7580, { metalness: 0.6, roughness: 0.4 }),
+    steel: std(0x8a94a0, { metalness: 0.7, roughness: 0.35 }),
+    beam: std(0x3f6fa8, { metalness: 0.4, roughness: 0.45 }),
+    led: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 3 }),
+    crane: std(0xf2b705, { metalness: 0.3, roughness: 0.45 }),
   };
 
   // Floor slab and concrete with a grid and a yellow safety line round the edge.
-  const slab = box(L.W, 0.6, L.D, mats.slab);
-  slab.position.set(L.W / 2, -0.3, L.D / 2);
+  const slab = box(L.W, 0.6, BD, mats.slab);
+  slab.position.set(L.W / 2, -0.3, BD / 2);
   scene.add(slab);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(L.W, L.D), mats.floor);
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(L.W, BD), mats.floor);
   floor.rotation.x = -Math.PI / 2;
-  floor.position.set(L.W / 2, 0.001, L.D / 2);
+  floor.position.set(L.W / 2, 0.001, BD / 2);
   floor.receiveShadow = true;
   scene.add(floor);
-  const gridMat = new THREE.LineBasicMaterial({ color: 0x2c3037 });
+  const gridMat = new THREE.LineBasicMaterial({ color: 0x8a938f });
   const gp = [];
-  for (let x = 4; x < L.W; x += 4) gp.push(x, 0.01, 0, x, 0.01, L.D);
-  for (let z = 4; z < L.D; z += 4) gp.push(0, 0.01, z, L.W, 0.01, z);
+  for (let x = 4; x < L.W; x += 4) gp.push(x, 0.01, 0, x, 0.01, BD);
+  for (let z = 4; z < BD; z += 4) gp.push(0, 0.01, z, L.W, 0.01, z);
   const gg = new THREE.BufferGeometry();
   gg.setAttribute("position", new THREE.Float32BufferAttribute(gp, 3));
   scene.add(new THREE.LineSegments(gg, gridMat));
-  const edge = [[0.6, 0.6], [L.W - 0.6, 0.6], [L.W - 0.6, L.D - 0.6], [0.6, L.D - 0.6], [0.6, 0.6]];
+  const edge = [[0.6, 0.6], [L.W - 0.6, 0.6], [L.W - 0.6, BD - 0.6], [0.6, BD - 0.6], [0.6, 0.6]];
   for (let i = 1; i < edge.length; i++) {
     const [ax, az] = edge[i - 1];
     const [bx, bz] = edge[i];
@@ -180,12 +185,19 @@ export function buildFactory(L, { time = 0.3 } = {}) {
   }
 
   // Back walls with tall paned windows.
-  const wallR = box(L.W, L.H, 0.3, mats.wall);
-  wallR.position.set(L.W / 2, L.H / 2, -0.15);
+  const WH = 15;
+  const wallR = box(L.W, WH, 0.3, mats.wall);
+  wallR.position.set(L.W / 2, WH / 2, -0.15);
   scene.add(wallR);
-  const wallL = box(0.3, L.H, L.D, mats.wall);
-  wallL.position.set(-0.15, L.H / 2, L.D / 2);
+  const wallL = box(0.3, WH, BD, mats.wall);
+  wallL.position.set(-0.15, WH / 2, BD / 2);
   scene.add(wallL);
+  const bandR = box(L.W, 1.6, 0.05, mats.wallTrim);
+  bandR.position.set(L.W / 2, 0.8, 0.03);
+  scene.add(bandR);
+  const bandL = box(0.05, 1.6, BD, mats.wallTrim);
+  bandL.position.set(0.03, 0.8, BD / 2);
+  scene.add(bandL);
   const windowAt = (x0, x1, onLeft) => {
     const w = x1 - x0;
     const g = new THREE.Group();
@@ -207,12 +219,295 @@ export function buildFactory(L, { time = 0.3 } = {}) {
     g.add(sill);
     if (onLeft) {
       g.rotation.y = Math.PI / 2;
-      g.position.set(0.01, 4.9, (x0 + x1) / 2);
-    } else g.position.set((x0 + x1) / 2, 4.9, 0.01);
+      g.position.set(0.01, 9.6, (x0 + x1) / 2);
+    } else g.position.set((x0 + x1) / 2, 9.6, 0.01);
     scene.add(g);
   };
-  [[33.4, 38.6], [39.2, 44.4], [45, 50.2], [14, 19.2], [19.8, 25]].forEach(([a, b]) => windowAt(a, b, false));
-  [[29.6, 34.4]].forEach(([a, b]) => windowAt(a, b, true));
+  [[3, 8.2], [8.8, 14], [14.6, 19.8], [20.4, 25.6], [26.2, 31.4], [32, 37.2], [37.8, 43], [43.6, 48.8]].forEach(([a, b]) => windowAt(a, b, false));
+  [[4, 9.2], [9.8, 15], [15.6, 20.8], [21.4, 26.6], [27.2, 32.4], [33, 38.2], [38.8, 44]].forEach(([a, b]) => windowAt(a, b, true));
+
+  // The building's steel: columns on a grid, roof trusses running across, rows of LED high-bay panels, cable trays
+  // and a yellow overhead crane on rails. The roof itself is cut away so the floor stays in view.
+  const ROOF = 14.2;
+  for (let x = 0; x <= L.W + 0.01; x += 11) {
+    for (const z of [0.3, BD - 0.3]) {
+      if (z > 1 && x > 0 && x < L.W) continue;
+      const col = box(0.5, ROOF, 0.5, mats.beam);
+      col.position.set(Math.max(0.3, Math.min(L.W - 0.3, x)), ROOF / 2, z);
+      scene.add(col);
+    }
+    const truss = box(0.35, 0.6, BD, mats.beam);
+    truss.position.set(Math.max(0.3, Math.min(L.W - 0.3, x)), ROOF, BD / 2);
+    scene.add(truss);
+    for (let z = 0; z < BD; z += 2.2) {
+      const web = box(0.08, 1.3, 0.08, mats.steel);
+      web.position.set(Math.max(0.3, Math.min(L.W - 0.3, x)), ROOF - 0.9, z + 1.1);
+      web.rotation.x = (Math.floor(z / 2.2) % 2 ? 1 : -1) * 0.6;
+      scene.add(web);
+    }
+    const chord = box(0.25, 0.2, BD, mats.steel);
+    chord.position.set(Math.max(0.3, Math.min(L.W - 0.3, x)), ROOF - 1.6, BD / 2);
+    scene.add(chord);
+  }
+  for (let x = 5.5; x < L.W; x += 11) {
+    for (let z = 4; z < BD - 2; z += 7) {
+      const panel = box(3.2, 0.12, 0.9, mats.led);
+      panel.castShadow = false;
+      panel.position.set(x, ROOF - 2.2, z);
+      scene.add(panel);
+      const housing = box(3.4, 0.14, 1.05, mats.steel);
+      housing.position.set(x, ROOF - 2.1, z);
+      scene.add(housing);
+      const hang = box(0.04, 0.6, 0.04, mats.steel);
+      hang.position.set(x, ROOF - 1.75, z);
+      scene.add(hang);
+    }
+  }
+  const tray = box(L.W, 0.15, 0.6, mats.steel);
+  tray.position.set(L.W / 2, ROOF - 2.8, BD / 2 + 0.5);
+  scene.add(tray);
+  [2.2, BD - 2.2].forEach((z) => {
+    const rail = box(L.W, 0.45, 0.4, mats.crane);
+    rail.position.set(L.W / 2, ROOF - 3.2, z);
+    scene.add(rail);
+  });
+  const bridge = box(0.7, 0.8, BD - 4, mats.crane);
+  bridge.position.set(L.W * 0.62, ROOF - 3.0, BD / 2);
+  scene.add(bridge);
+  const hoist = box(1.2, 0.9, 1.2, std(0x30343d, { metalness: 0.5 }));
+  hoist.position.set(L.W * 0.62, ROOF - 3.9, BD * 0.58);
+  scene.add(hoist);
+  const cable = box(0.05, 3.2, 0.05, std(0x222222));
+  cable.position.set(L.W * 0.62, ROOF - 5.9, BD * 0.58);
+  scene.add(cable);
+  const hook = box(0.4, 0.5, 0.2, mats.crane);
+  hook.position.set(L.W * 0.62, ROOF - 7.6, BD * 0.58);
+  scene.add(hook);
+
+  // Pallet racking along the left wall, loaded with cartons.
+  const rackMat = std(0x2f6db5, { metalness: 0.4, roughness: 0.5 });
+  const beamMat = std(0xf27a1a, { roughness: 0.5 });
+  for (let z = 25.4; z < 33; z += 2.4) {
+    for (const zz of [z, z + 2.2]) {
+      [0.4, 1.9].forEach((x) => {
+        const up = box(0.12, 6, 0.12, rackMat);
+        up.position.set(x, 3, zz);
+        scene.add(up);
+      });
+    }
+    for (let lvl = 0; lvl < 3; lvl++) {
+      const y = 0.4 + lvl * 2;
+      [0.4, 1.9].forEach((x) => {
+        const b = box(0.1, 0.16, 2.2, beamMat);
+        b.position.set(x, y, z + 1.1);
+        scene.add(b);
+      });
+      const carton = box(1.2, 1.1, 1.8, std(0xb78a5c, { roughness: 0.9 }));
+      carton.position.set(1.15, y + 0.65, z + 1.1);
+      scene.add(carton);
+    }
+  }
+
+  // Green walkways painted between the lines.
+  const walk = std(0x3f8f5e, { roughness: 0.4 });
+  [[L.W / 2 + 5, 19.2, L.W - 12, 2.4]].forEach(([x, z, w, d]) => {
+    const p = box(w, 0.02, d, walk);
+    p.castShadow = false;
+    p.position.set(x, 0.012, z);
+    scene.add(p);
+  });
+
+
+  // Front annex, part 1: a three-storey office block with glass offices, one per team, each with a desk, chair and
+  // monitor and the team's colour on its door. The robots go up to their office to think; the belts are where the
+  // work moves.
+  const glassWall = new THREE.MeshPhysicalMaterial({ color: 0xdff1ff, roughness: 0.05, metalness: 0, transmission: 0.85, thickness: 0.1, transparent: true, opacity: 0.35 });
+  const frameMat = std(0x9aa3ad, { metalness: 0.7, roughness: 0.3 });
+  const OFF_W = 5.4, OFF_D = 4.2, OFF_H = 3.4;
+  L.TEAMS.forEach((t, i) => {
+    const col = i % 3, level = Math.floor(i / 3);
+    const x0 = 1.2 + col * (OFF_W + 0.4);
+    const z0 = L.D + 1.2;
+    const g = new THREE.Group();
+    g.position.set(x0, level * (OFF_H + 0.45), z0);
+    const fl = box(OFF_W, 0.08, OFF_D, std(0xc9b79a, { roughness: 0.6 }));
+    fl.position.set(OFF_W / 2, 0.04, OFF_D / 2);
+    fl.castShadow = false;
+    g.add(fl);
+    [[OFF_W / 2, 0, OFF_W, 0.06], [OFF_W / 2, OFF_D, OFF_W, 0.06], [0, OFF_D / 2, 0.06, OFF_D], [OFF_W, OFF_D / 2, 0.06, OFF_D]].forEach(([x, z, sx, sz]) => {
+      const w = new THREE.Mesh(new THREE.BoxGeometry(sx, OFF_H, sz), glassWall);
+      w.position.set(x, OFF_H / 2, z);
+      g.add(w);
+      const top = box(sx + 0.06, 0.1, sz + 0.06, frameMat);
+      top.position.set(x, OFF_H, z);
+      g.add(top);
+    });
+    [[0, 0], [OFF_W, 0], [0, OFF_D], [OFF_W, OFF_D]].forEach(([x, z]) => {
+      const post = box(0.1, OFF_H, 0.1, frameMat);
+      post.position.set(x, OFF_H / 2, z);
+      g.add(post);
+    });
+    const door = box(1.2, 0.5, 0.08, std(t.tint, { emissive: t.tint, emissiveIntensity: 0.8 }));
+    door.position.set(OFF_W / 2, OFF_H - 0.4, OFF_D + 0.05);
+    g.add(door);
+    const name = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 0.45), new THREE.MeshStandardMaterial({ color: 0, emissive: 0xffffff, emissiveMap: textTexture(t.name, { size: 52, color: "#ffffff", bg: t.tint, w: 512, h: 96, align: "center" }), emissiveIntensity: 0.9 }));
+    name.position.set(OFF_W / 2, OFF_H - 0.95, OFF_D + 0.06);
+    g.add(name);
+    // A desk of its own for each agent on the team, with its name on the monitor.
+    t.robots.forEach((rid, j) => {
+      const dx = 0.95 + j * 1.75;
+      const desk = box(1.5, 0.07, 0.75, std(0xe9e4da, { roughness: 0.5 }));
+      desk.position.set(dx, 1.55, 1.0);
+      g.add(desk);
+      [[-0.65, 0.7], [0.65, 0.7], [-0.65, 1.3], [0.65, 1.3]].forEach(([lx, lz]) => {
+        const leg = box(0.05, 1.55, 0.05, frameMat);
+        leg.position.set(dx + lx, 0.78, lz);
+        g.add(leg);
+      });
+      const mon = box(0.95, 0.58, 0.04, std(0x111318, { roughness: 0.3 }));
+      mon.position.set(dx, 2.05, 0.72);
+      g.add(mon);
+      const glow = new THREE.Mesh(new THREE.PlaneGeometry(0.88, 0.5), new THREE.MeshStandardMaterial({ color: 0, emissive: 0xffffff, emissiveIntensity: 0.9, emissiveMap: textTexture(L.NAMES[rid] || rid, { size: 44, color: t.tint, bg: "#0a0c12", w: 384, h: 220, align: "center" }) }));
+      glow.position.set(dx, 2.05, 0.745);
+      g.add(glow);
+      const seat = box(0.6, 0.1, 0.6, std(0x22252b));
+      seat.position.set(dx, 1.0, 1.85);
+      g.add(seat);
+      const back = box(0.6, 0.8, 0.08, std(0x22252b));
+      back.position.set(dx, 1.45, 2.15);
+      g.add(back);
+      const stem = box(0.06, 0.95, 0.06, frameMat);
+      stem.position.set(dx, 0.5, 1.85);
+      g.add(stem);
+    });
+    const plant = new THREE.Mesh(new THREE.SphereGeometry(0.4, 16, 12), std(0x3f8f5e));
+    plant.position.set(OFF_W - 0.35, 0.9, OFF_D - 0.5);
+    g.add(plant);
+    const pot = box(0.5, 0.5, 0.5, std(0xffffff));
+    pot.position.set(OFF_W - 0.35, 0.25, OFF_D - 0.5);
+    g.add(pot);
+    scene.add(g);
+  });
+
+  // The office block's floors, columns, glass balcony rails and a steel stair up the side.
+  const BLOCK_W = 3 * (OFF_W + 0.4) + 0.2;
+  const slabMat = std(0xd6d9dd, { roughness: 0.7 });
+  for (let level = 1; level <= 3; level++) {
+    const y = level * (OFF_H + 0.45) - 0.22;
+    const slab = box(BLOCK_W, 0.35, OFF_D + 2.0, slabMat);
+    slab.position.set(1.0 + BLOCK_W / 2, y, L.D + 1.2 + (OFF_D + 2.0) / 2 - 0.1);
+    scene.add(slab);
+    const edge = box(BLOCK_W, 0.12, 0.08, mats.hazard);
+    edge.position.set(1.0 + BLOCK_W / 2, y + 0.2, L.D + 1.2 + OFF_D + 1.9);
+    scene.add(edge);
+    if (level < 3) {
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(BLOCK_W, 1.1, 0.05), glassWall);
+      rail.position.set(1.0 + BLOCK_W / 2, y + 0.75, L.D + 1.2 + OFF_D + 1.85);
+      scene.add(rail);
+      const cap = box(BLOCK_W, 0.06, 0.1, frameMat);
+      cap.position.set(1.0 + BLOCK_W / 2, y + 1.3, L.D + 1.2 + OFF_D + 1.85);
+      scene.add(cap);
+    }
+  }
+  for (const x of [1.0, 1.0 + BLOCK_W]) for (const z of [L.D + 1.1, L.D + 1.2 + OFF_D + 1.85]) {
+    const c = box(0.35, 3 * (OFF_H + 0.45), 0.35, mats.beam);
+    c.position.set(x, (3 * (OFF_H + 0.45)) / 2, z);
+    scene.add(c);
+  }
+  const stairX = 1.0 + BLOCK_W + 0.9;
+  for (let st = 0; st < 26; st++) {
+    const step = box(1.3, 0.12, 0.45, mats.steel);
+    const yy = 0.15 + st * ((2 * (OFF_H + 0.45)) / 26);
+    step.position.set(stairX, yy, L.D + 1.6 + (st % 13) * 0.42 + (st >= 13 ? 0 : 0));
+    if (st >= 13) step.position.z = L.D + 1.6 + (12 - (st - 13)) * 0.42;
+    step.position.x = st >= 13 ? stairX + 1.4 : stairX;
+    scene.add(step);
+  }
+  [stairX, stairX + 1.4].forEach((x) => {
+    const stringer = box(0.1, 2 * (OFF_H + 0.45), 0.1, mats.hazard);
+    stringer.position.set(x + 0.7, OFF_H + 0.45, L.D + 1.6);
+    scene.add(stringer);
+  });
+
+  // Front annex, part 2: the robotic storage field, a fenced grid of yellow shelf pods riding on orange drive units.
+  const FX0 = 19, FX1 = L.W - 2, FZ0 = L.D + 1.5, FZ1 = BD - 1.5;
+  const fence = std(0x2b2e33, { metalness: 0.5 });
+  [[FX0, FZ0, FX1, FZ0], [FX1, FZ0, FX1, FZ1], [FX1, FZ1, FX0, FZ1], [FX0, FZ1, FX0, FZ0]].forEach(([ax, az, bx, bz]) => {
+    const len = Math.hypot(bx - ax, bz - az);
+    const mesh = new THREE.Mesh(new THREE.PlaneGeometry(len, 2.4), new THREE.MeshStandardMaterial({ color: 0x2b2e33, transparent: true, opacity: 0.25, side: THREE.DoubleSide }));
+    mesh.position.set((ax + bx) / 2, 1.2, (az + bz) / 2);
+    mesh.rotation.y = -Math.atan2(bz - az, bx - ax);
+    scene.add(mesh);
+    for (let d = 0; d <= len; d += 2.5) {
+      const post = box(0.1, 2.4, 0.1, mats.hazard);
+      post.position.set(ax + ((bx - ax) * d) / len, 1.2, az + ((bz - az) * d) / len);
+      scene.add(post);
+    }
+    const top = box(len, 0.08, 0.08, fence);
+    top.position.set((ax + bx) / 2, 2.4, (az + bz) / 2);
+    top.rotation.y = -Math.atan2(bz - az, bx - ax);
+    scene.add(top);
+  });
+  const podMat = std(0xf2c230, { roughness: 0.75 });
+  const binMat = std(0x2c6fbf, { roughness: 0.7 });
+  const driveMat = std(0xf07a1a, { roughness: 0.45, metalness: 0.2 });
+  let n = 0;
+  for (let x = FX0 + 1.6; x < FX1 - 1; x += 2.6) {
+    for (let z = FZ0 + 1.6; z < FZ1 - 1; z += 2.6) {
+      n++;
+      if ((n * 7) % 11 === 0) continue;
+      const lift = (n * 5) % 9 === 0 ? 0.25 : 0;
+      const drive = box(1.1, 0.35, 1.1, driveMat);
+      drive.position.set(x, 0.18, z);
+      scene.add(drive);
+      const pod = box(1.3, 3.2, 1.3, podMat);
+      pod.position.set(x, 1.95 + lift, z);
+      scene.add(pod);
+      for (let lv = 0; lv < 4; lv++) {
+        for (const side of [-1, 1]) {
+          const bin = box(1.15, 0.55, 0.04, lv % 2 ? binMat : std(0xe9e4da));
+          bin.position.set(x, 0.7 + lift + lv * 0.78, z + side * 0.67);
+          scene.add(bin);
+        }
+      }
+    }
+  }
+  // Two drive units out in the aisle, carrying pods to the line.
+  [[FX0 + 3, FZ0 + 0.6], [FX0 + 12, FZ0 + 0.6]].forEach(([x, z]) => {
+    const d = box(1.1, 0.35, 1.1, driveMat);
+    d.position.set(x, 0.18, z);
+    scene.add(d);
+  });
+
+  // An overhead tote conveyor on a steel gantry between the two lines, feeding a spiral at the end.
+  const OY = 7.2, OZ = 17.4;
+  const oc = box(L.W - 12, 0.3, 1.1, mats.frame);
+  oc.position.set(L.W / 2 + 4, OY, OZ);
+  scene.add(oc);
+  [-0.55, 0.55].forEach((s) => {
+    const r = box(L.W - 12, 0.4, 0.06, mats.hazard);
+    r.position.set(L.W / 2 + 4, OY + 0.35, OZ + s);
+    scene.add(r);
+  });
+  for (let x = 12; x < L.W - 2; x += 5) {
+    [-0.5, 0.5].forEach((s) => {
+      const leg = box(0.15, OY, 0.15, mats.leg);
+      leg.position.set(x, OY / 2, OZ + s);
+      scene.add(leg);
+    });
+  }
+  for (let x = 12; x < L.W - 2; x += 1.6) {
+    const tote = box(0.9, 0.45, 0.65, std(0xf2c230, { roughness: 0.6 }));
+    tote.position.set(x, OY + 0.4, OZ);
+    scene.add(tote);
+  }
+  for (let a = 0; a < 18; a++) {
+    const ang = a * 0.7;
+    const seg = box(1.1, 0.12, 0.6, mats.frame);
+    seg.position.set(L.W - 3 + Math.cos(ang) * 1.1, OY - a * 0.38, OZ + Math.sin(ang) * 1.1);
+    seg.rotation.y = -ang;
+    scene.add(seg);
+  }
 
   // Team bays: coloured floors edged in safety paint, with big bay numbers.
   const numbers = Object.fromEntries(L.PIPE_STAGES.map((s) => [s.team, s.n]));
@@ -221,7 +516,7 @@ export function buildFactory(L, { time = 0.3 } = {}) {
     const xs = row.pad.map((p) => p[0]);
     const zs = row.pad.map((p) => p[1]);
     const x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs);
-    const pad = box(x1 - x0, 0.12, z1 - z0, std(darken(t.tint, 0.42), { roughness: 0.85 }));
+    const pad = box(x1 - x0, 0.12, z1 - z0, new THREE.MeshPhysicalMaterial({ color: darken(t.tint, 0.62), roughness: 0.35, clearcoat: 0.5 }));
     pad.position.set((x0 + x1) / 2, 0.06, (z0 + z1) / 2);
     pad.castShadow = false;
     scene.add(pad);
@@ -371,8 +666,8 @@ export function buildFactory(L, { time = 0.3 } = {}) {
   for (const t of L.TEAMS) {
     const row = L.ROWS[t.id];
     const [cx, cy] = row.at[1];
-    const lamp = new THREE.PointLight(0xffc27a, 14, 10, 1.8);
-    lamp.position.set(cx, 7.5, cy + 0.5);
+    const lamp = new THREE.PointLight(0xfff3e0, 22, 14, 1.6);
+    lamp.position.set(cx, 9.5, cy + 0.5);
     scene.add(lamp);
   }
   return { scene, robots };
