@@ -4,8 +4,8 @@ import { TEAMS, type RobotId, type TeamId } from "./cast";
 import { bounds, iso, type Pt } from "./iso";
 import type { FlightKind } from "./types";
 
-export const W = 44;
-export const D = 40;
+export const W = 55;
+export const D = 35;
 export const H = 9.1;
 export const SLAB = 0.6;
 
@@ -47,75 +47,58 @@ const rect = (x0: number, y0: number, x1: number, y1: number): [number, number][
 ];
 
 export const CHIEF = { x: 5.9, y: 5.9, z: 0.5, dais: [2.5, 8.7] as const, inner: [2.95, 8.25] as const };
-export const CORE = { x: 17, y: 17 };
+export const CORE = { x: 9.5, y: 25.5 };
+
+// The floor is laid out as two production lines, like a factory: each line is a row of team bays side by side, with
+// a raised belt running along its front. The content line (01 Research to 05 Publishing) runs across the back; the
+// business line (Inbox, Stores, Marketing, Sports) runs across the front. Every bay also has its own floor belt back
+// to the Brand Brain; they run in nested lanes so none of them cross.
+
+export const BAY_W = 8;
+export const LINE_A = { x0: 11, top: 3.4, bottom: 10.0, desk: 7.6, belt: 11.4 };
+export const LINE_B = { x0: 19, top: 22.0, bottom: 28.6, desk: 26.2, belt: 30.0 };
+const DESK_AT = [1.3, 3.9, 6.5];
+
+function bay(line: typeof LINE_A, i: number, link: readonly (readonly [number, number])[]): Row {
+  const x0 = line.x0 + i * BAY_W;
+  return {
+    orient: "x",
+    at: DESK_AT.map((dx) => [x0 + dx, line.desk] as const),
+    pad: rect(x0 + 0.15, line.top, x0 + BAY_W - 0.15, line.bottom),
+    label: { x: x0 + 0.6, y: line.bottom - 0.4, along: "x" },
+    link,
+  };
+}
+
+const bayMid = (line: typeof LINE_A, i: number): number => line.x0 + i * BAY_W + BAY_W / 2;
+
+/** Content line belts: up from the brain, along a lane, then up into the bay's front under the line belt. */
+function linkA(i: number): [number, number][] {
+  const x = CORE.x + 0.5 + 0.5 * i;
+  const y = 13.0 + 0.6 * i;
+  return [[x, CORE.y - 1.2], [x, y], [bayMid(LINE_A, i), y], [bayMid(LINE_A, i), LINE_A.bottom + 0.1]];
+}
+
+/** Business line belts: down from the brain, along a lane in front of the line, then up into the bay. */
+function linkB(i: number): [number, number][] {
+  const x = CORE.x + 1.9 - 0.5 * i;
+  const y = 31.6 + 0.6 * i;
+  return [[x, CORE.y + 1.2], [x, y], [bayMid(LINE_B, i), y], [bayMid(LINE_B, i), LINE_B.bottom + 0.1]];
+}
 
 export const ROWS: Record<TeamId, Row> = {
-  research: {
-    orient: "x",
-    at: [[11.3, 5.7], [14.8, 5.7], [18.3, 5.7]],
-    pad: rect(9.4, 3.1, 20.2, 7.6),
-    label: { x: 9.8, y: 7.25, along: "x" },
-    link: [[CORE.x, CORE.y - 1.3], [CORE.x, 11], [14.8, 11], [14.8, 7.7]],
-  },
-  planning: {
-    orient: "x",
-    at: [[24.3, 5.7], [27.8, 5.7], [31.3, 5.7]],
-    pad: rect(22.4, 3.1, 33.2, 7.6),
-    label: { x: 27.6, y: 7.25, along: "x" },
-    link: [[CORE.x + 0.9, CORE.y - 0.9], [24.3, 10.6], [24.3, 7.7]],
-  },
-  scripting: {
-    orient: "y",
-    at: [[29.4, 12.2], [29.4, 15.7], [29.4, 19.2]],
-    pad: rect(26.8, 10.3, 31.3, 21.1),
-    label: { x: 30.95, y: 20.7, along: "y" },
-    link: [[CORE.x + 1.3, CORE.y], [23, CORE.y], [23, 15.7], [26.7, 15.7]],
-  },
-  editing: {
-    orient: "x",
-    at: [[31.9, 26.9], [29.3, 29.5], [26.7, 32.1]],
-    pad: [[24.8, 29.6], [30.0, 24.4], [33.75, 24.4], [33.75, 27.9], [28.5, 33.15], [24.8, 33.15]],
-    label: { x: 29.25, y: 32.05, along: "front" },
-    link: [[CORE.x + 1, CORE.y + 1], [27.1, 27.1]],
-  },
-  publishing: {
-    orient: "x",
-    at: [[20.5, 29.4], [17, 29.4], [13.5, 29.4]],
-    pad: rect(11.6, 26.8, 22.4, 31.3),
-    label: { x: 12, y: 30.95, along: "x" },
-    link: [[CORE.x, CORE.y + 1.3], [CORE.x, 26.7]],
-  },
-  inbox: {
-    orient: "y",
-    at: [[5.7, 20.5], [5.7, 17], [5.7, 13.5]],
-    pad: rect(3.1, 11.6, 7.6, 22.4),
-    label: { x: 7.25, y: 22.0, along: "y" },
-    link: [[CORE.x - 1.3, CORE.y], [7.7, CORE.y]],
-  },
-  stores: {
-    orient: "y",
-    at: [[5.7, 32.0], [5.7, 28.9], [5.7, 25.8]],
-    pad: rect(3.1, 24.0, 7.6, 33.4),
-    label: { x: 7.25, y: 33.0, along: "y" },
-    link: [[CORE.x - 1, CORE.y + 1], [10.5, 23.5], [10.5, 28.9], [7.7, 28.9]],
-  },
-  marketing: {
-    orient: "y",
-    at: [[41.0, 12.2], [41.0, 15.7], [41.0, 19.2]],
-    pad: rect(38.4, 10.3, 42.9, 21.1),
-    label: { x: 42.55, y: 20.7, along: "y" },
-    link: [[CORE.x + 1.2, CORE.y + 0.6], [24.4, CORE.y + 0.6], [24.4, 22.4], [36.9, 22.4], [36.9, 15.7], [38.3, 15.7]],
-  },
-  sports: {
-    orient: "y",
-    at: [[41.6, 25.4], [41.6, 28.5], [41.6, 31.6]],
-    pad: rect(39.0, 23.6, 43.5, 33.4),
-    label: { x: 43.15, y: 33.0, along: "y" },
-    link: [[CORE.x + 1.1, CORE.y + 1.2], [23.8, CORE.y + 1.2], [23.8, 23.5], [38.75, 23.5], [38.75, 28.5], [38.95, 28.5]],
-  },
+  research: bay(LINE_A, 0, linkA(0)),
+  planning: bay(LINE_A, 1, linkA(1)),
+  scripting: bay(LINE_A, 2, linkA(2)),
+  editing: bay(LINE_A, 3, linkA(3)),
+  publishing: bay(LINE_A, 4, linkA(4)),
+  inbox: bay(LINE_B, 0, linkB(0)),
+  stores: bay(LINE_B, 1, linkB(1)),
+  marketing: bay(LINE_B, 2, linkB(2)),
+  sports: bay(LINE_B, 3, linkB(3)),
 };
 
-export const CHIEF_LINK: readonly (readonly [number, number])[] = [[CORE.x - 1, CORE.y - 1], [CHIEF.dais[1] + 0.1, CHIEF.dais[1] + 0.1]];
+export const CHIEF_LINK: readonly (readonly [number, number])[] = [[CORE.x - 0.9, CORE.y - 1.3], [CORE.x - 0.9, 9.6], [CHIEF.dais[1] + 0.1, CHIEF.dais[1] + 0.1]];
 
 export const SPOTS: Record<RobotId, Spot> = Object.fromEntries(
   TEAMS.flatMap((t) => t.robots.map((id, i) => [id, { id, team: t.id, cx: ROWS[t.id].at[i]![0], cy: ROWS[t.id].at[i]![1], orient: ROWS[t.id].orient }])),
@@ -194,12 +177,12 @@ export const FRAMES: Record<StopId, Rect> = {
   room: VIEW,
   chief: bounds([iso(CHIEF.dais[0], CHIEF.dais[1]), iso(CHIEF.dais[1], CHIEF.dais[0]), iso(CHIEF.dais[1], CHIEF.dais[1]), iso(0, 0, H - 1.2)], 26),
   brain: bounds([iso(CORE.x - 4.4, CORE.y + 4.4), iso(CORE.x + 4.4, CORE.y - 4.4), iso(CORE.x + 3.4, CORE.y + 3.4), iso(CORE.x, CORE.y, 6.6)], 10),
-  research: rowRect("research", [iso(10, 0, PHONE.z0 + 2.2)]),
+  research: rowRect("research"),
   planning: rowRect("planning"),
   scripting: rowRect("scripting"),
   editing: rowRect("editing"),
   publishing: rowRect("publishing"),
-  inbox: rowRect("inbox", [iso(0, 11.5, PHONE.z0 + 3)]),
+  inbox: rowRect("inbox"),
   stores: rowRect("stores"),
   marketing: rowRect("marketing"),
   sports: rowRect("sports"),

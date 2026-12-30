@@ -27,6 +27,16 @@ export function Defs() {
         <stop offset="0.7" stopColor="#1d2a4a" />
         <stop offset="1" stopColor="#3a3350" />
       </linearGradient>
+      <radialGradient id="wr-orb" cx="0.38" cy="0.35" r="0.75">
+        <stop offset="0" stopColor="#fff3d6" />
+        <stop offset="0.35" stopColor="#ff8a3d" />
+        <stop offset="0.7" stopColor="#e0335a" />
+        <stop offset="1" stopColor="#3a5bff" />
+      </radialGradient>
+      <radialGradient id="wr-orb-glow">
+        <stop offset="0" stopColor="#ff9a5a" stopOpacity={0.55} />
+        <stop offset="1" stopColor="#ff9a5a" stopOpacity={0} />
+      </radialGradient>
       <radialGradient id="wr-glow-lamp">
         <stop offset="0" stopColor="#ffb547" stopOpacity={0.22} />
         <stop offset="0.6" stopColor="#ffb547" stopOpacity={0.06} />

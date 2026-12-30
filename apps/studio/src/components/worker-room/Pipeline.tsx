@@ -1,35 +1,43 @@
-// The content pipeline: one raised conveyor that runs past the content stations in order (01 Research, 02 Planning,
-// 03 Scripting, 04 Editing, 05 Publishing) and ends at the schedule board. Each piece of content rides it as a phone
-// card that takes the colour of the last station it passed. The belt sits on steel legs above the floor belts, so the
-// team belts run underneath it to the Brand Brain.
+// The two production lines' raised conveyors. The content line runs past the content bays in order (01 Research,
+// 02 Planning, 03 Scripting, 04 Editing, 05 Publishing) and ends at the schedule board; each piece of content rides it
+// as a phone card that takes the colour of the last bay it passed. The business line runs past Inbox, Stores,
+// Marketing and Sports and carries parcels. The belts sit on steel legs above the floor belts, so the team belts run
+// underneath them to the Brand Brain.
 
 import { memo, useEffect, useRef } from "react";
 import { TEAMS, type TeamId } from "./cast";
 import type { Clock } from "./clock";
-import { iso, line, planeY, poly, type Pt } from "./iso";
-import { alongPath, pathLength } from "./layout";
+import { box, iso, line, planeX, poly, type Pt } from "./iso";
+import { alongPath, BAY_W, LINE_A, LINE_B, pathLength, W } from "./layout";
 import { P } from "./palette";
 
 type Floor = readonly [number, number];
 
-/** The belt's centre line, in floor tiles, from the idea hopper to the schedule board. */
+/** The content line's centre, in floor tiles, from the idea hopper to the schedule board. */
 export const PIPE: readonly Floor[] = [
-  [9.6, 8.9],
-  [34.6, 8.9],
-  [34.6, 29.6],
-  [29.2, 35.0],
-  [9.8, 35.0],
-  [9.8, 36.8],
+  [LINE_A.x0 - 0.6, LINE_A.belt],
+  [W - 3, LINE_A.belt],
+  [W - 3, LINE_A.belt + 4.4],
 ];
+
+/** The business line's centre. */
+export const PIPE_B: readonly Floor[] = [
+  [LINE_B.x0 - 0.6, LINE_B.belt],
+  [W - 3, LINE_B.belt],
+];
+
+const midA = (i: number): Floor => [LINE_A.x0 + i * BAY_W + BAY_W / 2, LINE_A.belt];
 
 /** The content stations in belt order, each with the belt point it serves. */
 export const PIPE_STAGES: readonly { team: TeamId; n: string; at: Floor }[] = [
-  { team: "research", n: "01", at: [14.8, 8.9] },
-  { team: "planning", n: "02", at: [27.8, 8.9] },
-  { team: "scripting", n: "03", at: [34.6, 15.7] },
-  { team: "editing", n: "04", at: [32.4, 31.8] },
-  { team: "publishing", n: "05", at: [17, 35.0] },
+  { team: "research", n: "01", at: midA(0) },
+  { team: "planning", n: "02", at: midA(1) },
+  { team: "scripting", n: "03", at: midA(2) },
+  { team: "editing", n: "04", at: midA(3) },
+  { team: "publishing", n: "05", at: midA(4) },
 ];
+
+const B_TEAMS: readonly TeamId[] = ["inbox", "stores", "marketing", "sports"];
 
 /** The pipeline number painted on a content station's bay, or undefined for a side bay. */
 export const stageNumber = (team: TeamId): string | undefined => PIPE_STAGES.find((s) => s.team === team)?.n;
@@ -38,20 +46,17 @@ const BZ = 1.2;
 const HALF = 0.68;
 const SKIRT = 0.36;
 const RAIL = 0.24;
-const LEN = pathLength(PIPE);
-const CARDS = 22;
-const GAP = LEN / CARDS;
 /** Tiles per second. */
 const SPEED = 0.55;
 
 /** How far along the belt a floor point is: the distance to the nearest point of the path. */
-function distanceAt(p: Floor): number {
+function distanceAt(p: Floor, path: readonly Floor[] = PIPE): number {
   let best = 0;
   let bestD = Infinity;
   let run = 0;
-  for (let i = 1; i < PIPE.length; i++) {
-    const a = PIPE[i - 1]!;
-    const b = PIPE[i]!;
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1]!;
+    const b = path[i]!;
     const dx = b[0] - a[0];
     const dy = b[1] - a[1];
     const seg = Math.hypot(dx, dy);
@@ -71,6 +76,17 @@ const STAGE_AT = PIPE_STAGES.map((s) => ({ ...s, d: distanceAt(s.at), tint: TEAM
 const tintAt = (d: number): string => {
   let tint = "#e8eaf0";
   for (const s of STAGE_AT) if (d >= s.d) tint = s.tint;
+  return tint;
+};
+
+const STAGE_B = B_TEAMS.map((team, i) => ({
+  d: distanceAt([LINE_B.x0 + i * BAY_W + 0.5, LINE_B.belt], PIPE_B),
+  tint: TEAMS.find((t) => t.id === team)?.tint ?? P.lilac,
+}));
+
+const tintB = (d: number): string => {
+  let tint = "#c9a27a";
+  for (const s of STAGE_B) if (d >= s.d) tint = s.tint;
   return tint;
 };
 
@@ -121,11 +137,11 @@ function Segment({ a, b }: { a: Floor; b: Floor }) {
   );
 }
 
-function FrontRails() {
+function FrontRails({ path }: { path: readonly Floor[] }) {
   return (
     <g>
-      {PIPE.slice(1).map((b, i) => {
-        const a = PIPE[i]!;
+      {path.slice(1).map((b, i) => {
+        const a = path[i]!;
         const [nx, ny] = facing(a, b);
         const p = (q: Floor): Pt => iso(q[0] + nx * HALF, q[1] + ny * HALF, BZ + RAIL);
         return <path key={i} d={line([p(a), p(b)])} stroke="#a4aab6" strokeWidth={1.3} />;
@@ -173,27 +189,27 @@ function Hopper() {
 
 const DAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
-/** The schedule board at the end of the line, where approved content waits for its posting slot. */
+/** The schedule board at the end of the content line, where approved content waits for its posting slot. */
 function ScheduleBoard({ filled }: { filled: number }) {
-  const x0 = 3.6;
-  const w = 7.6;
-  const y = 38.9;
-  const top = 4.6;
-  const legs = [x0 + 0.6, x0 + w - 0.6];
-  const cell = (w * 24 - 24) / 7;
+  const x = W - 1.2;
+  const y0 = LINE_A.belt + 1.4;
+  const y1 = LINE_A.belt + 8.8;
+  const top = 4.8;
+  const w = (y1 - y0) * 24;
+  const cell = (w - 24) / 7;
   return (
     <g>
-      {legs.map((lx) => (
-        <path key={lx} d={line([iso(lx, y, 0), iso(lx, y, 1.2)])} stroke={P.rail} strokeWidth={3} />
+      {[y0 + 0.6, y1 - 0.6].map((ly) => (
+        <path key={ly} d={line([iso(x, ly, 0), iso(x, ly, 1.3)])} stroke={P.rail} strokeWidth={3} />
       ))}
-      <g transform={planeY(y, top)}>
-        <rect x={x0 * 24} y={0} width={w * 24} height={3.4 * 27.7} rx={3} fill="#111318" stroke={P.rail} strokeWidth={2} />
-        <rect x={x0 * 24} y={0} width={w * 24} height={14} rx={3} fill={P.hazard} />
-        <text x={x0 * 24 + 8} y={10.4} fontFamily="var(--font-mono)" fontSize={8.5} fontWeight={800} letterSpacing={2} fill="#111318">
+      <g transform={planeX(x, y1, top)}>
+        <rect x={0} y={0} width={w} height={3.4 * 27.7} rx={3} fill="#111318" stroke={P.rail} strokeWidth={2} />
+        <rect x={0} y={0} width={w} height={14} rx={3} fill={P.hazard} />
+        <text x={8} y={10.4} fontFamily="var(--font-mono)" fontSize={8.5} fontWeight={800} letterSpacing={2} fill="#111318">
           06 · SCHEDULE
         </text>
         {DAYS.map((d, i) => (
-          <text key={i} x={x0 * 24 + 12 + i * cell + cell / 2} y={25} fontFamily="var(--font-mono)" fontSize={7} fill="#9aa0ac" textAnchor="middle">
+          <text key={i} x={12 + i * cell + cell / 2} y={25} fontFamily="var(--font-mono)" fontSize={7} fill="#9aa0ac" textAnchor="middle">
             {d}
           </text>
         ))}
@@ -203,18 +219,7 @@ function ScheduleBoard({ filled }: { filled: number }) {
           const on = k < filled;
           const tint = TEAMS[(k * 3) % TEAMS.length]!.tint;
           return (
-            <rect
-              key={k}
-              x={x0 * 24 + 12 + col * cell + 2}
-              y={30 + row * 20}
-              width={cell - 4}
-              height={16}
-              rx={2}
-              fill={on ? tint : "#1c1f26"}
-              opacity={on ? 0.85 : 1}
-              stroke="#2a2e37"
-              strokeWidth={0.8}
-            />
+            <rect key={k} x={12 + col * cell + 2} y={30 + row * 20} width={cell - 4} height={16} rx={2} fill={on ? tint : "#1c1f26"} opacity={on ? 0.85 : 1} stroke="#2a2e37" strokeWidth={0.8} />
           );
         })}
       </g>
@@ -222,18 +227,37 @@ function ScheduleBoard({ filled }: { filled: number }) {
   );
 }
 
+/** Where the business line ends: a loading dock that takes the parcels away. */
+function Dock() {
+  const [x, y] = PIPE_B[PIPE_B.length - 1]!;
+  const b = box(x + 0.7, y - 1.2, 0, 1.6, 2.4, BZ + 0.9);
+  return (
+    <g>
+      <path d={b.left} fill="#2a2e37" />
+      <path d={b.right} fill="#1d2027" />
+      <path d={b.top} fill="#353a45" stroke={P.hazard} strokeWidth={1.2} />
+      <text x={iso(x + 0.8, y + 1.2, BZ + 0.9)[0] + 4} y={iso(x + 0.8, y + 1.2, BZ + 0.9)[1] + 18} fontFamily="var(--font-mono)" fontSize={7.5} fontWeight={700} letterSpacing={1.4} fill={P.hazard}>
+        OUT
+      </text>
+    </g>
+  );
+}
+
 /** The belt's moving phone cards, placed every frame from the shared clock. */
-const Cards = memo(function Cards({ clock, still }: { clock: Clock; still: boolean }) {
+const Cards = memo(function Cards({ clock, still, path, tint, parcel = false }: { clock: Clock; still: boolean; path: readonly Floor[]; tint: (d: number) => string; parcel?: boolean }) {
+  const LEN = pathLength(path);
+  const CARDS = Math.round(LEN / 3.2);
+  const GAP = LEN / CARDS;
   const refs = useRef<(SVGGElement | null)[]>([]);
   const screens = useRef<(SVGRectElement | null)[]>([]);
   const place = (t: number) => {
     const shift = still ? 0 : ((t / 1000) * SPEED) % LEN;
     for (let i = 0; i < CARDS; i++) {
       const d = (i * GAP + shift) % LEN;
-      const { at } = alongPath(PIPE, d);
+      const { at } = alongPath(path, d);
       const [x, y] = iso(at[0], at[1], BZ);
       refs.current[i]?.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)})`);
-      screens.current[i]?.setAttribute("fill", tintAt(d));
+      screens.current[i]?.setAttribute("fill", tint(d));
       const g = refs.current[i];
       if (g) g.style.opacity = String(Math.min(1, d / 1.2, (LEN - d) / 1.2));
     }
@@ -248,16 +272,27 @@ const Cards = memo(function Cards({ clock, still }: { clock: Clock; still: boole
     <g pointerEvents="none">
       {Array.from({ length: CARDS }, (_, i) => {
         const d = i * GAP;
-        const { at } = alongPath(PIPE, d);
+        const { at } = alongPath(path, d);
         const [x, y] = iso(at[0], at[1], BZ);
         return (
           <g key={i} ref={(el) => void (refs.current[i] = el)} transform={`translate(${x.toFixed(1)} ${y.toFixed(1)})`}>
             <g transform="scale(1.6)">
-            <ellipse cx={0} cy={0} rx={6} ry={2.2} fill="#000" opacity={0.35} />
-            <rect x={-4.6} y={-15.6} width={9.2} height={15} rx={1.6} fill="#0c0d10" stroke="#3b404b" strokeWidth={0.6} />
-            <rect ref={(el) => void (screens.current[i] = el)} x={-3.6} y={-14.4} width={7.2} height={10.4} rx={0.8} fill={tintAt(d)} opacity={0.9} />
-            <path d="M-2.4,-11.8 L1.2,-11.8 M-2.4,-9.8 L2.2,-9.8" stroke="#0c0d10" strokeWidth={0.8} opacity={0.5} />
-            <path d="M-1,-9 L1.6,-7.6 L-1,-6.2 Z" fill="#fff" opacity={0.85} />
+              <ellipse cx={0} cy={0} rx={6} ry={2.2} fill="#000" opacity={0.35} />
+              {parcel ? (
+                <g>
+                  <path d="M-5,-2 L0,0.6 L5,-2 L5,-8 L0,-5.4 L-5,-8 Z" fill="#8a6a48" />
+                  <path d="M-5,-8 L0,-10.6 L5,-8 L0,-5.4 Z" fill="#b48a5e" />
+                  <path d="M0,-5.4 L0,0.6 L5,-2 L5,-8 Z" fill="#6e5238" />
+                  <rect ref={(el) => void (screens.current[i] = el)} x={-1} y={-9.2} width={2} height={1.6} fill={tint(d)} />
+                </g>
+              ) : (
+                <g>
+                  <rect x={-4.6} y={-15.6} width={9.2} height={15} rx={1.6} fill="#0c0d10" stroke="#3b404b" strokeWidth={0.6} />
+                  <rect ref={(el) => void (screens.current[i] = el)} x={-3.6} y={-14.4} width={7.2} height={10.4} rx={0.8} fill={tint(d)} opacity={0.9} />
+                  <path d="M-2.4,-11.8 L1.2,-11.8 M-2.4,-9.8 L2.2,-9.8" stroke="#0c0d10" strokeWidth={0.8} opacity={0.5} />
+                  <path d="M-1,-9 L1.6,-7.6 L-1,-6.2 Z" fill="#fff" opacity={0.85} />
+                </g>
+              )}
             </g>
           </g>
         );
@@ -270,14 +305,20 @@ const Cards = memo(function Cards({ clock, still }: { clock: Clock; still: boole
 export const Pipeline = memo(function Pipeline({ clock, still, scheduled = 9 }: { clock: Clock; still: boolean; scheduled?: number }) {
   return (
     <g className="wr-pipeline">
-      <ScheduleBoard filled={scheduled} />
       {PIPE.slice(1).map((b, i) => (
         <Segment key={i} a={PIPE[i]!} b={b} />
       ))}
       <Hopper />
-      <Cards clock={clock} still={still} />
-      <FrontRails />
+      <Cards clock={clock} still={still} path={PIPE} tint={tintAt} />
+      <FrontRails path={PIPE} />
       <Plates />
+      <ScheduleBoard filled={scheduled} />
+      {PIPE_B.slice(1).map((b, i) => (
+        <Segment key={`b${i}`} a={PIPE_B[i]!} b={b} />
+      ))}
+      <Cards clock={clock} still={still} path={PIPE_B} tint={tintB} parcel />
+      <FrontRails path={PIPE_B} />
+      <Dock />
     </g>
   );
 });

@@ -52,12 +52,18 @@ function Pad({ team, state }: { team: TeamId; state: AgentState }) {
       {sides.map((s, i) => (
         <path key={i} d={s.d} fill={shade(base, s.lit ? 0.35 : 0.6)} />
       ))}
-      <path d={poly(top)} fill={P.pad} />
+      <path d={poly(top)} fill={shade(base, 0.62)} />
+      <path d={poly(top)} fill={P.pad} opacity={0.35} />
       <path d={poly(top)} fill="none" stroke={tint} strokeWidth={6} strokeLinejoin="round" className="wr-pad-glow" />
       <path d={poly(top)} fill="none" stroke="#111216" strokeWidth={4} strokeLinejoin="round" />
       <path d={poly(top)} fill="none" stroke={P.hazard} strokeWidth={4} strokeDasharray="5 5" strokeLinejoin="round" opacity={0.85} />
       <path d={poly(top)} fill="none" stroke={tint} strokeWidth={1.2} strokeLinejoin="round" className="wr-pad-edge" />
       <g transform={floorPlane(PAD_H)}>
+        {n ? (
+          <text x={(row.pad[0]![0] + 0.5) * S} y={(row.pad[0]![1] + 3.2) * S} fontFamily="var(--font-mono)" fontSize={58} fontWeight={800} fill="#fff" opacity={0.16}>
+            {n}
+          </text>
+        ) : null}
         <text
           transform={`translate(${x * S} ${y * S})${along === "y" ? " rotate(-90)" : along === "front" ? " rotate(-45)" : ""}`}
           fontFamily="var(--font-mono)"
@@ -94,10 +100,10 @@ export const Shell = memo(function Shell({ states, chief }: { states: Record<Tea
           <circle key={st.n} cx={st.at[0] * S} cy={st.at[1] * S} r={6 * S} fill="url(#wr-glow-lamp)" />
         ))}
         {Array.from({ length: Math.floor(W / 4) }, (_, i) => (
-          <line key={`gx${i}`} x1={(i + 1) * 4 * S} y1={0} x2={(i + 1) * 4 * S} y2={D * S} stroke="#1c1f26" strokeWidth={1} />
+          <line key={`gx${i}`} x1={(i + 1) * 4 * S} y1={0} x2={(i + 1) * 4 * S} y2={D * S} stroke="#2e323a" strokeWidth={1} />
         ))}
         {Array.from({ length: Math.floor(D / 4) }, (_, i) => (
-          <line key={`gy${i}`} x1={0} y1={(i + 1) * 4 * S} x2={W * S} y2={(i + 1) * 4 * S} stroke="#1c1f26" strokeWidth={1} />
+          <line key={`gy${i}`} x1={0} y1={(i + 1) * 4 * S} x2={W * S} y2={(i + 1) * 4 * S} stroke="#2e323a" strokeWidth={1} />
         ))}
         <rect x={0.5 * S} y={0.5 * S} width={(W - 1) * S} height={(D - 1) * S} fill="none" stroke={P.hazard} strokeWidth={2} strokeDasharray="10 10" opacity={0.5} />
         <circle cx={CORE.x * S} cy={CORE.y * S} r={3.6 * S} fill="none" stroke={P.magenta} strokeWidth={1.1} opacity={0.55} />

@@ -1399,3 +1399,28 @@
     animation: none;
   }
 }
+
+/* The glowing orb over each robot: dim while it rests, bright and pulsing while it works. */
+.wr .bot-globe {
+  opacity: 0.45;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.wr .bot.st-work .bot-globe,
+.wr .bot.st-send .bot-globe {
+  opacity: 1;
+  animation: wr-globe 1.8s ease-in-out infinite;
+}
+.wr .bot.st-wait .bot-globe {
+  opacity: 0.85;
+}
+@keyframes wr-globe {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wr .bot.st-work .bot-globe,
+  .wr .bot.st-send .bot-globe {
+    animation: none;
+  }
+}

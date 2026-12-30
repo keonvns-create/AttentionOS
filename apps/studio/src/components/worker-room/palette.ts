@@ -1,7 +1,7 @@
 /** Factory materials: graphite steel and concrete, yellow safety paint, violet light from the AOS mark. */
 export const P = {
   bg: "#07080b",
-  floor: "#14161b",
+  floor: "#24272e",
   floorEdge: "#2c313b",
   slab: "#0d0f13",
   wall: "#14171d",

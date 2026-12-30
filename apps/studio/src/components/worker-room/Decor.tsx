@@ -6,7 +6,7 @@ import { planeX, S } from "./iso";
 import { P } from "./palette";
 
 const RACK = { x: 1.3, w: 1.3, d: 1.7, h: 3.7 };
-const RACK_Y = [28.4, 30.4] as const;
+const RACK_Y = [29.6, 31.6] as const;
 
 function Rack({ y, seed }: { y: number; seed: number }) {
   const rows = [0, 1, 2, 3, 4, 5];

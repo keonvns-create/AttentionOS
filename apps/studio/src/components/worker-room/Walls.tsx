@@ -58,8 +58,9 @@ export const Walls = memo(function Walls({ right, left }: { right: string; left:
       <path d={poly([iso(0, 0, H), iso(W, 0, H), iso(W, -T, H), iso(-T, -T, H), iso(-T, D, H), iso(0, D, H)])} fill={P.wallCap} />
       <g transform={planeY(0, H)}>
         <Panel length={W} />
-        <Window u0={33.4} u1={38.2} z0={1.8} z1={8.0} />
-        <Window u0={38.8} u1={43.4} z0={1.8} z1={8.0} />
+        <Window u0={33.4} u1={38.6} z0={1.8} z1={8.0} />
+        <Window u0={39.2} u1={44.4} z0={1.8} z1={8.0} />
+        <Window u0={45.0} u1={50.2} z0={1.8} z1={8.0} />
         {right ? <Ticker u={PHONE.first * S} text={right} /> : null}
       </g>
       <g transform={planeX(0, D, H)}>

@@ -73,6 +73,11 @@ function Head({ chief }: { chief: boolean }) {
       <ellipse cx={-2.8} cy={-38.8} rx={2.2} ry={0.7} fill="#fff" opacity={0.85} />
       <circle className="bot-halo" cx={0} cy={-43} r={6} style={{ transformOrigin: "0px -43px" }} />
       <circle className="bot-orb" cx={0} cy={-42} r={1.2} />
+      <g className="bot-globe">
+        <circle cx={0} cy={-52} r={6.5} fill="url(#wr-orb-glow)" />
+        <circle cx={0} cy={-52} r={3.6} fill="url(#wr-orb)" />
+        <path d="M-2.4,-53 Q0,-55.6 2.6,-52.2" stroke="#fff" strokeWidth={0.7} fill="none" opacity={0.7} strokeLinecap="round" />
+      </g>
       {chief && <ellipse className="bot-crown" cx={0} cy={-46.4} rx={9} ry={2.4} fill="none" stroke={P.pink} strokeWidth={1.3} />}
     </g>
   );
