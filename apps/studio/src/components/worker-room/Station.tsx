@@ -92,7 +92,7 @@ function Desk({ spot, tint }: { spot: Spot; tint: string }) {
 export const Station = memo(function Station({ spot, name, tint, status, cycle, dir, breath, off, onPick }: Props) {
   const [sx, sy] = world(spot, 0, -SEAT.back);
   const [px, py] = world(spot, 0, -SCREEN.back - 0.06);
-  const [hx, hy] = iso(...world(spot, 0, -0.6), 0);
+  const [hx, hy] = iso(...world(spot, 0, 0.4), 0);
   return (
     <g className={`station st-${status}${off ? " is-off" : ""}`} style={{ "--tint": tint } as CSSProperties} onClick={() => onPick(spot.id)}>
       <g transform={floorPlane(0.14)}>
@@ -101,10 +101,10 @@ export const Station = memo(function Station({ spot, name, tint, status, cycle, 
       <Box b={[px - 0.3, py - 0.3, 0.14, 0.6, 0.6, 0.08]} color={P.metal} />
       <Box b={[px - 0.07, py - 0.07, 0.2, 0.14, 0.14, SCREEN.z0 - 0.2]} color={P.metalHi} />
       <Screen spot={spot} name={name} tint={tint} status={status} cycle={cycle} />
+      <Desk spot={spot} tint={tint} />
       <Box b={[sx - 0.42, sy - 0.42, FLOOR_Z, 0.84, 0.84, 0.05]} color={P.metal} edge={P.hazard} />
       <Robot x={sx} y={sy} z={SEAT.z} floor={FLOOR_Z + 0.05} scale={ROBOT_SCALE} status={status} dir={dir} tint={tint} breath={breath} />
-      <Desk spot={spot} tint={tint} />
-      <rect x={hx - 42} y={hy - 156} width={84} height={174} fill="transparent" className="wr-hit" />
+      <rect x={hx - 42} y={hy - 236} width={84} height={260} fill="transparent" className="wr-hit" />
     </g>
   );
 });

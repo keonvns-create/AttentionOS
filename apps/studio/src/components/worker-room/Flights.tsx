@@ -100,8 +100,8 @@ const FlightView = memo(
   (prev, next) => prev.flight.id === next.flight.id,
 );
 
-const WALK_SCALE = 1.25;
-const HIP = 1.02;
+const WALK_SCALE = 1.75;
+const HIP = 1.6;
 const LEGS = (HIP * 27.7) / WALK_SCALE;
 
 /** A courier robot running a box along the floor route, facing the way it goes. */
@@ -142,7 +142,7 @@ const WalkerView = memo(
           </g>
         </g>
         {label ? (
-          <g transform="translate(0 -66)">
+          <g transform="translate(0 -104)">
             <rect x={-(label.length * 2.9 + 8)} y={-7} width={label.length * 5.8 + 16} height={14} rx={7} fill="#0c0d10" stroke={flight.tint} strokeWidth={1} />
             <text x={0} y={3.2} fontSize={8} fontWeight={700} fill="#fff" textAnchor="middle">
               {label}

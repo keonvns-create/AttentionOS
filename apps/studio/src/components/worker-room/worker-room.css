@@ -1424,3 +1424,27 @@
     animation: none;
   }
 }
+
+/* The floating timeline shows only while the robot works; its playhead sweeps the clips. */
+.wr .bot-timeline {
+  opacity: 0;
+  transition: opacity 300ms ease;
+}
+.wr .bot.st-work .bot-timeline {
+  opacity: 1;
+}
+.wr .bot-walk .bot-timeline {
+  display: none;
+}
+.wr .bot.st-work .bot-playhead {
+  animation: wr-playhead 2.4s linear infinite;
+}
+@keyframes wr-playhead {
+  from { transform: translateX(-5px); }
+  to { transform: translateX(11px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wr .bot.st-work .bot-playhead {
+    animation: none;
+  }
+}

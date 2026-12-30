@@ -13,11 +13,12 @@ export const SLAB = 0.6;
 export type Orient = "x" | "y";
 
 export const DESK = { half: 1.15, depth: 0.5, top: 1.42 };
-/** Where the robot stands: `z` is its hip height (it stands on the pad, at FLOOR_Z). */
-export const SEAT = { back: 1.15, z: 1.12 };
+/** Where the robot stands, in front of its desk facing out: `back` is how far behind the desk centre (negative is in
+ * front of it), `z` its hip height (it stands on the pad, at FLOOR_Z). */
+export const SEAT = { back: -0.95, z: 1.75 };
 export const FLOOR_Z = 0.14;
-export const SCREEN = { back: 2.0, half: 1.3, z0: 3.05, z1: 4.69 };
-export const ROBOT_SCALE = 1.5;
+export const SCREEN = { back: 1.1, half: 1.3, z0: 4.7, z1: 6.34 };
+export const ROBOT_SCALE = 2.05;
 export const CHIEF_SCALE = 2.3;
 
 export interface Spot {
@@ -119,7 +120,7 @@ export type Place = RobotId | "chief" | "core" | "wallL" | "wallR";
 export function headPoint(id: RobotId): Pt {
   const s = SPOTS[id];
   const [x, y] = world(s, 0, -SEAT.back);
-  return iso(x, y, 3.9);
+  return iso(x, y, 4.9);
 }
 
 /** Where a packet starts or lands. `phone` picks the wall phone. */
