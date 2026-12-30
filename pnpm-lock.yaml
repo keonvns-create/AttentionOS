@@ -281,6 +281,9 @@ importers:
       '@attentionos/module-trial-reels':
         specifier: workspace:*
         version: link:../../modules/trial-reels
+      '@attentionos/module-websites':
+        specifier: workspace:*
+        version: link:../../modules/websites
       '@attentionos/provider-analytics-csv':
         specifier: workspace:*
         version: link:../../packages/providers/analytics-csv
@@ -308,6 +311,9 @@ importers:
       '@attentionos/provider-odds-theoddsapi':
         specifier: workspace:*
         version: link:../../packages/providers/odds-theoddsapi
+      '@attentionos/provider-places-google':
+        specifier: workspace:*
+        version: link:../../packages/providers/places-google
       '@attentionos/provider-publish-blotato':
         specifier: workspace:*
         version: link:../../packages/providers/publish-blotato
@@ -722,6 +728,18 @@ importers:
         specifier: ^4.6.5
         version: 4.6.5
 
+  modules/websites:
+    dependencies:
+      '@attentionos/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@attentionos/db':
+        specifier: workspace:*
+        version: link:../../packages/db
+      zod:
+        specifier: ^4.6.5
+        version: 4.6.5
+
   packages/core:
     dependencies:
       postgres:
@@ -911,6 +929,18 @@ importers:
         version: 4.6.5
 
   packages/providers/odds-theoddsapi:
+    dependencies:
+      '@attentionos/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@attentionos/provider-shared':
+        specifier: workspace:*
+        version: link:../../provider-shared
+      zod:
+        specifier: ^4.6.5
+        version: 4.6.5
+
+  packages/providers/places-google:
     dependencies:
       '@attentionos/core':
         specifier: workspace:*

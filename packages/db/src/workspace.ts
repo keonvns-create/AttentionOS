@@ -11,6 +11,7 @@ export const AGENT_NAMES: Record<AgentKey, string> = {
   store_manager: "Store Manager",
   marketer: "Marketer",
   sports_analyst: "Sports Analyst",
+  web_builder: "Web Builder",
 };
 
 export type EnsureWorkspaceInput = {

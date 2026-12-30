@@ -9,6 +9,7 @@ import { FilmList, IdeaPicker, LaneBalance } from "./planning";
 import { CrossPoster, Scheduler, Thumbnails } from "./publishing";
 import { PostIdeas, ProductPicks, PromoEmail } from "./marketing";
 import { EdgeFinder, LineWatch, ParlayBuilder } from "./sports";
+import { MapScout, PitchInvoice, SiteBuilder } from "./websites";
 import { CompetitorWatch, TranscriptReader, TrendScout } from "./research";
 import { HookWriter, ScriptWriter, VoiceCheck } from "./scripting";
 import { CustomerService, OrderLookup, StoreCheck } from "./stores";
@@ -41,4 +42,7 @@ export const SCENES: Record<RobotId, ComponentType<SceneProps>> = {
   linewatch: LineWatch,
   edgefinder: EdgeFinder,
   parlays: ParlayBuilder,
+  mapscout: MapScout,
+  sitebuilder: SiteBuilder,
+  pitcher: PitchInvoice,
 };

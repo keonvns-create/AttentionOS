@@ -474,6 +474,37 @@ export interface SportsOdds extends ProviderBase {
   usage(): { remaining?: number; used?: number };
 }
 
+/** A business as a map listing shows it. Every text field is written by the business or the public: untrusted. */
+export type PlaceListing = {
+  /** The map service's own id for the listing. */
+  id: string;
+  name: string;
+  /** The listing's main category in plain words ("Towing service"). */
+  category?: string;
+  types: string[];
+  phone?: string;
+  address?: string;
+  /** The website on the listing, when it has one. */
+  website?: string;
+  mapsUrl?: string;
+  rating?: number;
+  reviewCount?: number;
+  /** Opening hours as the listing words them, one line per day. */
+  hours?: string[];
+  /** "OPERATIONAL", "CLOSED_TEMPORARILY" or "CLOSED_PERMANENTLY". */
+  status?: string;
+  lat?: number;
+  lng?: number;
+  /** Up to 5 short public reviews, as written. */
+  reviews?: { rating?: number; text: string }[];
+};
+
+/** Reads public map listings. It can't change a listing or contact anyone. */
+export interface Places extends ProviderBase {
+  /** Listings matching a text search such as "tow truck in Chula Vista, CA", up to `limit` (max 60). Costs per page of 20. */
+  search(query: string, opts?: { limit?: number }): Promise<PlaceListing[]>;
+}
+
 /** Everything a module can ask for. Unconfigured providers are absent. */
 export type ProviderRegistry = {
   publisher?: Publisher;
@@ -489,4 +520,5 @@ export type ProviderRegistry = {
   commerce?: Commerce;
   mailbox?: Mailbox;
   odds?: SportsOdds;
+  places?: Places;
 };

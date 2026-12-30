@@ -323,6 +323,20 @@ async function enrich(r: ApprovalRow): Promise<ApprovalView> {
     }
   }
 
+  // Website desk: the text or invoice the owner sends himself after his yes, with the site to look at first.
+  let siteHref: string | null = null;
+  if (r.subject_type === "web_pitch" || r.subject_type === "web_invoice") {
+    const text = str(p.text);
+    if (text) preview = { type: "text", text };
+    if (str(p.to)) title = r.subject_type === "web_pitch" ? `Text ${str(p.to)} their new website` : `Invoice ${str(p.to)}`;
+    if (str(p.phone)) points.push({ label: "Their phone", text: str(p.phone)! });
+    if (str(p.found)) points.push({ label: "Why them", text: str(p.found)! });
+    if (str(p.site)) points.push({ label: "Their site", text: str(p.site)! });
+    if (str(p.due)) points.push({ label: "Due", text: str(p.due)! });
+    if (str(p.howToSend)) points.push({ label: "How it's sent", text: str(p.howToSend)! });
+    siteHref = str(p.preview) ?? null;
+  }
+
   // Fall back to the approval's own preview payload when the subject row isn't there.
   if (preview.type === "text") {
     if (str(p.draft)) preview = { type: "reply", platform: str(p.platform) ?? "instagram", channel: "dm", from: str(p.from), incoming: null, draft: str(p.draft)!, temperature: null, reason: null };
@@ -351,7 +365,7 @@ async function enrich(r: ApprovalRow): Promise<ApprovalView> {
     platforms,
     preview,
     why: { points, steps },
-    editHref: r.subject_type === "trial_reel_batch" ? "/edit" : contentId ? `/content/${contentId}` : null,
+    editHref: r.subject_type === "trial_reel_batch" ? "/edit" : siteHref ?? (contentId ? `/content/${contentId}` : null),
   };
 }
 

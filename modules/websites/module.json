@@ -1,0 +1,16 @@
+{
+  "id": "websites",
+  "name": "Websites",
+  "description": "The website desk, its own space: every night it finds local businesses whose map listing has no website, builds each one a site, and by morning has a text ready that sends the owner the link with your price. Nothing is texted or invoiced without your yes: you send each one yourself.",
+  "agent": "web_builder",
+  "tier": "opt-in",
+  "level": 1,
+  "dependsOn": [],
+  "requiredProviders": ["places"],
+  "optionalProviders": ["notifier"],
+  "schedules": {
+    "websites.find": "17 1 * * *",
+    "websites.morning": "53 6 * * *"
+  },
+  "requiresAcknowledgement": []
+}

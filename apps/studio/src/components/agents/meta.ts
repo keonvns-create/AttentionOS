@@ -16,7 +16,7 @@ export type AgentInfo = {
   studioLink?: { href: string; label: string };
 };
 
-export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager", "marketer", "sports_analyst"];
+export const AGENT_ORDER: AgentKey[] = ["chief_of_staff", "strategist", "copywriter", "art_director", "publisher", "community", "analyst", "store_manager", "marketer", "sports_analyst", "web_builder"];
 
 export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
   chief_of_staff: {
@@ -116,7 +116,16 @@ export const AGENT_INFO: Record<AgentKey, AgentInfo> = {
     about: "Its own space, apart from the content team. Every afternoon it reads player lines from PrizePicks, Underdog, DraftKings Pick6 and the big sportsbooks, finds the picks the books think hit most with a fair price to beat on Sleeper, builds the best entries and spots cheap Polymarket prices. Ask the Chief to check any pick. It never places anything: you tap every pick in.",
     owns: ["Daily best picks", "Best entries and parlays", "Checking your picks", "Polymarket prices", "Your weekly spending"],
     jobs: [{ id: "sports.build-board", label: "Find today's best picks now", description: "Reads today's lines and builds the board. Uses odds credits.", ai: false }],
+  },  web_builder: {
+    key: "web_builder",
+    name: "Web Builder",
+    monogram: "Wb",
+    role: "Finds businesses with no website and builds them one",
+    about: "Its own space. Every night it searches map listings in your area for tow trucks, plumbers, locksmiths, mobile mechanics, landscapers and house cleaners with real customers and no website, builds each one a site, and by morning has a text ready that sends the owner the link with your price. When they say yes it drafts the invoice. Nothing is texted or billed without your yes: you send each one yourself.",
+    owns: ["Finding businesses with no website", "A site for each", "Pitch texts", "Invoices"],
+    jobs: [{ id: "websites.find", label: "Find businesses and build sites now", description: "Searches map listings and builds a site for each new find. Uses map search and AI.", ai: true }],
   },
+
 };
 
 export function isAgentKey(k: string): k is AgentKey {

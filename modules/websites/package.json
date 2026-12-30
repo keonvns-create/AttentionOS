@@ -1,0 +1,19 @@
+{
+  "name": "@attentionos/module-websites",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Website desk: finds local businesses with no website on map listings, builds each a site overnight and drafts the pitch text and invoice. Never texts, sends or bills anyone.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@attentionos/core": "workspace:*",
+    "@attentionos/db": "workspace:*",
+    "zod": "^4.6.5"
+  }
+}

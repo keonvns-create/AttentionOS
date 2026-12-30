@@ -1,6 +1,6 @@
 // The factory as a two-floor building, laid out in sections like the first office. Ground floor: the five content
 // sections (01 Research to 05 Publishing), each its own glass-walled room, with the video belt running past them
-// to the schedule board, and the Brand Brain to the side. Upper floor: a balcony across the back with Chief, Inbox,
+// to the schedule board, the Brand Brain to the side, and the Websites section in its own room at the front left. Upper floor: a balcony across the back with Chief, Inbox,
 // Stores, Marketing and Sports. Every robot has its own work area: a desk, a screen and its own spot.
 // Units: three.x = across, three.z = depth (toward the viewer), three.y = up, all in floor tiles (~0.42 m).
 
@@ -61,6 +61,7 @@ export function plan(L) {
     { team: T.stores, n: "", x0: 22.5, x1: 33, z0: 1, z1: 11, y: UP, open: "front" },
     { team: T.marketing, n: "", x0: 34, x1: 44.5, z0: 1, z1: 11, y: UP, open: "front" },
     { team: T.sports, n: "", x0: 45.5, x1: 54.5, z0: 1, z1: 11, y: UP, open: "front" },
+    { team: T.websites, n: "", x0: 3, x1: 16, z0: 35.5, z1: 45, y: 0, open: "back" },
   ];
 }
 
@@ -340,10 +341,12 @@ export function buildFactory2(L, { time = 0.3 } = {}) {
   // Idea hopper at the start, schedule board at the end.
   scene.add(at(box(2.2, 1.2, 2.2, std(0x2a2e37)), 1.8, BZ + 0.9, 28.2));
   const board = glowPlane(8, 3.4, textTexture("06  SCHEDULE", { size: 84, color: "#111318", bg: "#f5c518", w: 1024, h: 430, align: "center" }));
-  board.position.set(6, 3.8, 35.4);
+  // On the left wall at the end of the line, so the Websites section can sit in front of it.
+  board.rotation.y = Math.PI / 2;
+  board.position.set(0.35, 4.6, 30.5);
   scene.add(board);
-  scene.add(at(box(0.15, 5.6, 0.15, M.steel), 2.2, 2.8, 35.3));
-  scene.add(at(box(0.15, 5.6, 0.15, M.steel), 9.8, 2.8, 35.3));
+  scene.add(at(box(0.15, 0.15, 8.4, M.steel), 0.3, 2.85, 30.5));
+  scene.add(at(box(0.15, 0.15, 8.4, M.steel), 0.3, 6.35, 30.5));
 
   // The Brand Brain, ground floor to the right.
   scene.add(at(box(4, 0.6, 4, std(0x231c36, { roughness: 0.4 })), 52, 0.3, 41));

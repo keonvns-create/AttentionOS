@@ -485,6 +485,7 @@ export const KNOWN_KEYS: KeyInfo[] = [
   { name: "MAILBOX_APP_PASSWORD", label: "Customer email app password", purpose: "Lets the customer service desk read that inbox and save drafts. Use an app password, not your normal one.", where: "Gmail: myaccount.google.com → Security → 2-Step Verification → App passwords", editable: true },
   { name: "MAILBOX_IMAP_HOST", label: "Customer email server", purpose: "Only if it isn't Gmail (default imap.gmail.com).", where: "Your email provider's IMAP settings", editable: true },
   { name: "ODDS_API_KEY", label: "Sports odds key", purpose: "Lets the sports desk read player lines and prices from PrizePicks, Underdog, DraftKings Pick6, Polymarket and the big sportsbooks. Read only: it can't place anything.", where: "the-odds-api.com → Get API key (free plan, or $30 a month for full daily slates)", editable: true },
+  { name: "GOOGLE_PLACES_API_KEY", label: "Map listings key", purpose: "Lets the website desk search Google Maps listings for local businesses with no website. Read only: it can't change a listing or contact anyone.", where: "console.cloud.google.com → APIs & Services → turn on Places API (New) → Credentials → Create API key (monthly free usage covers a lot)", editable: true },
   { name: "ATTENTIONOS_WEBHOOK_SECRET", label: "Webhook secret", purpose: "Lets the worker verify incoming webhooks.", where: "Your publishing provider's webhook settings", editable: true },
   { name: "ATTENTIONOS_STUDIO_TOKEN", label: "Studio access key", purpose: "Sign-in for Studio when it asks for one (on a server or behind a proxy).", where: "Created by `attentionos up`", editable: false },
 ];
@@ -625,6 +626,7 @@ export const PROVIDER_KEYS: Record<string, Record<string, string[]>> = {
   commerce: { none: [], shopify: ["SHOPIFY_STORE_DOMAIN", "SHOPIFY_CLIENT_ID", "SHOPIFY_CLIENT_SECRET"] },
   mailbox: { none: [], imap: ["MAILBOX_ADDRESS", "MAILBOX_APP_PASSWORD"] },
   odds: { none: [], theoddsapi: ["ODDS_API_KEY"] },
+  places: { none: [], google: ["GOOGLE_PLACES_API_KEY"] },
 };
 
 export const PROVIDER_LABELS: Record<string, string> = {
@@ -641,4 +643,5 @@ export const PROVIDER_LABELS: Record<string, string> = {
   commerce: "Your online store",
   mailbox: "Customer email inbox",
   odds: "Sports odds",
+  places: "Map listings",
 };

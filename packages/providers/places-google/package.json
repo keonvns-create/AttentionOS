@@ -1,0 +1,19 @@
+{
+  "name": "@attentionos/provider-places-google",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Read-only Google Maps listings for the website desk through the Places API (New): finds local businesses and whether their listing has a website.",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@attentionos/core": "workspace:*",
+    "@attentionos/provider-shared": "workspace:*",
+    "zod": "^4.6.5"
+  }
+}

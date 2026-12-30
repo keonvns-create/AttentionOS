@@ -1,0 +1,32 @@
+{
+  "places": [
+    {
+      "id": "place-demo-1",
+      "displayName": { "text": "Demo Towing Co" },
+      "primaryTypeDisplayName": { "text": "Towing service" },
+      "types": ["towing_service", "point_of_interest"],
+      "nationalPhoneNumber": "(555) 010-0101",
+      "formattedAddress": "100 Example St, Exampletown, CA 90000, USA",
+      "googleMapsUri": "https://maps.example/place-demo-1",
+      "rating": 4.8,
+      "userRatingCount": 57,
+      "regularOpeningHours": { "weekdayDescriptions": ["Monday: Open 24 hours", "Tuesday: Open 24 hours"] },
+      "businessStatus": "OPERATIONAL",
+      "location": { "latitude": 32.64, "longitude": -117.08 },
+      "reviews": [
+        { "rating": 5, "text": { "text": "Came out fast at 2am and was fair on price." } },
+        { "rating": 4, "originalText": { "text": "Friendly driver." } },
+        { "rating": 5, "text": { "text": "" } }
+      ]
+    },
+    {
+      "id": "place-demo-2",
+      "displayName": { "text": "Example Tow Pros" },
+      "types": ["towing_service"],
+      "websiteUri": "https://towpros.example",
+      "businessStatus": "OPERATIONAL"
+    },
+    { "id": "place-demo-3" }
+  ],
+  "nextPageToken": "page-2"
+}

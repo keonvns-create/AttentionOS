@@ -40,6 +40,7 @@ export const PROVIDER_PACKAGES: Record<ProviderKind, Record<string, string>> = {
   commerce: { shopify: "commerce-shopify" },
   mailbox: { imap: "mailbox-imap" },
   odds: { theoddsapi: "odds-theoddsapi" },
+  places: { google: "places-google" },
 };
 
 /** Trend source kinds (brand/sources.yaml) → package. */
@@ -65,6 +66,7 @@ const REQUIRED_METHODS: Record<ProviderKind, string[]> = {
   commerce: ["storeInfo", "listOrders", "listProducts", "health"],
   mailbox: ["address", "listMessages", "saveDraft", "health"],
   odds: ["listEvents", "eventProps", "gameLines", "scores", "usage", "health"],
+  places: ["search", "health"],
 };
 
 const KIND_FACTORY: Record<ProviderKind, string> = {
@@ -80,6 +82,7 @@ const KIND_FACTORY: Record<ProviderKind, string> = {
   commerce: "createCommerce",
   mailbox: "createMailbox",
   odds: "createOdds",
+  places: "createPlaces",
 };
 
 export function implementsKind(value: unknown, kind: ProviderKind): boolean {

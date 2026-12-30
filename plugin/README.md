@@ -41,6 +41,7 @@ Install it from Claude Code:
 | `attention:sports-analyst` | The sports desk, its own space apart from the content team. Use for today's best picks, "is this pick good", entries and parlays, Polymarke… |
 | `attention:store-manager` | Stores and customers. Use for questions about the owner's online store (orders, sales, late shipments, $0 prices, low stock) and their cust… |
 | `attention:strategist` | Planning. Use to decide what to make and when, build the daily "Film today" brief or a batch-day plan, balance lanes and the funnel mix, an… |
+| `attention:web-builder` | The website desk, its own space apart from the content team. Use for finding local businesses with no website, the sites built for them, pi… |
 
 ## Skills
 
@@ -81,5 +82,6 @@ Install it from Claude Code:
 | `daily-brief` | strategy | Run and draft the "Film today" brief (or the weekly batch-day edition): what to film today, why, by when, with headers and shoot directions… |
 | `support-desk` | support | Draft replies to an online store's customer emails for the owner to check and send, and answer the owner's questions about customer email. … |
 | `trial-reels` | trial-reels | Turn clean reels (no captions, no title) into a day of Instagram trial reel variations and schedule them as TRIAL reels only. Each variatio… |
+| `website-desk` | websites | The website desk, its own space. Use for "find businesses with no website", "what sites did you build", "who said yes", writing a site's wo… |
 
 The AttentionOS MCP server is configured by your workspace's `.mcp.json`, not by this plugin.

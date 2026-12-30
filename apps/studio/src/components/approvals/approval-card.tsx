@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { forwardRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { Check, ChevronDown, Clock, Pencil, X } from "lucide-react";
+import { Check, ChevronDown, Clock, ExternalLink, Pencil, X } from "lucide-react";
 import type { ApprovalView } from "@/server/queries/approvals";
 import { Badge, Button, Textarea, buttonClass, cn } from "@/components/ui";
 import { AgentMonogram, PlatformGlyph } from "@/motion";
@@ -367,7 +367,11 @@ const GenericCard = forwardRef<HTMLElement, Props>(function GenericCard({ item, 
 
       {pending ? (
         <footer className="mt-6 flex flex-wrap items-center gap-2 border-t border-border pt-5">
-          {item.editHref ? (
+          {item.editHref?.startsWith("/api/websites/") ? (
+            <a href={item.editHref} target="_blank" rel="noopener" className={buttonClass("ghost", "md", "px-3")}>
+              <ExternalLink className="size-4" strokeWidth={1.5} /> See the site
+            </a>
+          ) : item.editHref ? (
             <Link href={item.editHref} className={buttonClass("ghost", "md", "px-3")}>
               <Pencil className="size-4" strokeWidth={1.5} /> Edit
             </Link>

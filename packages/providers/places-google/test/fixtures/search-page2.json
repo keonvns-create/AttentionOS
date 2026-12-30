@@ -1,0 +1,6 @@
+{
+  "places": [
+    { "id": "place-demo-1", "displayName": { "text": "Demo Towing Co" } },
+    { "id": "place-demo-4", "displayName": { "text": "Sample Roadside" }, "businessStatus": "CLOSED_PERMANENTLY" }
+  ]
+}
