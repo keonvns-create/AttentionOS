@@ -89,6 +89,268 @@ function chartTexture(seed, up) {
 }
 const glowPlane = (w, h, tex) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ color: 0, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 1 }));
 
+/** Where the front of the building stands, and how tall it is. */
+export const FRONT_Z = 49;
+const FACADE_H = 17.5;
+
+/** The studio's name in lit blue letters, with the app's ring mark, on a see-through background. */
+function signTexture(text) {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 200;
+  const g = c.getContext("2d");
+  g.shadowColor = "#4aa3ff";
+  g.shadowBlur = 18;
+  g.lineWidth = 16;
+  g.strokeStyle = "#ff4fd8";
+  g.beginPath();
+  g.arc(100, 100, 62, -Math.PI / 2 + 0.5, Math.PI * 1.5 - 0.15);
+  g.stroke();
+  g.fillStyle = "#6fb8ff";
+  const words = text.toUpperCase().slice(0, 28);
+  let size = 84;
+  g.font = `700 ${size}px "DejaVu Sans", sans-serif`;
+  while (size > 36 && g.measureText(words).width > 810) g.font = `700 ${(size -= 4)}px "DejaVu Sans", sans-serif`;
+  g.textBaseline = "middle";
+  g.fillText(words, 190, 104);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
+/** A small flag: red and white stripes with a blue corner. */
+function flagTexture() {
+  const c = document.createElement("canvas");
+  c.width = 190;
+  c.height = 100;
+  const g = c.getContext("2d");
+  for (let i = 0; i < 13; i++) {
+    g.fillStyle = i % 2 ? "#f4f4f4" : "#b22234";
+    g.fillRect(0, (i * 100) / 13, 190, 100 / 13 + 0.5);
+  }
+  g.fillStyle = "#3c3b6e";
+  g.fillRect(0, 0, 76, 54);
+  g.fillStyle = "#ffffff";
+  for (let r = 0; r < 5; r++) for (let k = 0; k < 6; k++) g.fillRect(6 + k * 12, 5 + r * 10, 3, 3);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+function palm(x, z, h, lean) {
+  const p = new THREE.Group();
+  const bark = std(0x5b4a3a, { roughness: 0.95 });
+  const leaf = std(0x2d4a2b, { roughness: 0.8, side: THREE.DoubleSide });
+  let px = 0;
+  let py = 0;
+  for (let i = 0; i < 8; i++) {
+    const seg = new THREE.Mesh(new THREE.CylinderGeometry(0.55 - i * 0.03, 0.62 - i * 0.03, h / 8 + 0.1, 10), bark);
+    seg.castShadow = true;
+    px = lean * (i / 8) ** 2;
+    seg.position.set(px, py + h / 16, 0);
+    py += h / 8;
+    p.add(seg);
+  }
+  const crown = new THREE.Group();
+  crown.position.set(px, py, 0);
+  for (let i = 0; i < 16; i++) {
+    const arm = new THREE.Group();
+    arm.rotation.y = (i / 16) * Math.PI * 2 + (i % 2) * 0.2;
+    const tilt = i % 2 ? 0.25 : -0.15;
+    const a = at(box(1.2, 0.06, 4.2, leaf), 0, 0, 2.1);
+    const b = at(box(0.9, 0.06, 3.6, leaf), 0, 0, 1.8);
+    const inner = new THREE.Group();
+    inner.rotation.x = tilt;
+    inner.add(a);
+    const outer = new THREE.Group();
+    outer.position.z = 4.1;
+    outer.rotation.x = 0.55;
+    outer.add(b);
+    inner.add(outer);
+    arm.add(inner);
+    crown.add(arm);
+  }
+  p.add(crown);
+  p.position.set(x, 0, z);
+  return p;
+}
+
+function lightPole(x, z, h, heads) {
+  const g = new THREE.Group();
+  const metal = std(0x9aa1a8, { metalness: 0.6, roughness: 0.4 });
+  g.add(at(box(1.4, 1.2, 1.4, std(0xa9a69f)), 0, 0.6, 0));
+  g.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.24, h, 8), metal), 0, h / 2, 0));
+  const glow = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 4 });
+  for (let i = 0; i < heads; i++) {
+    const dx = heads > 1 ? (i ? 1.1 : -1.1) : 0;
+    g.add(at(box(Math.abs(dx) + 0.2, 0.16, 0.16, metal), dx / 2, h, 0));
+    g.add(at(box(1.1, 0.3, 0.7, metal), dx, h + 0.05, 0));
+    g.add(at(box(0.9, 0.06, 0.55, glow, false), dx, h - 0.12, 0));
+  }
+  const lamp = new THREE.PointLight(0xf4f7ff, 180, 46, 1.5);
+  lamp.position.set(0, h - 1, 0);
+  g.add(lamp);
+  g.position.set(x, 0, z);
+  return g;
+}
+
+/**
+ * The outside of the building: a white two-storey front with long window bands and a grey line between the floors,
+ * a glass lobby in the middle under a flat canopy, the studio's name lit in blue, palms, a flagpole, tall parking lot
+ * lights and the lot itself. Hidden in the inside views so it never blocks a room.
+ */
+function buildCampus(M, signText) {
+  const g = new THREE.Group();
+  g.visible = false;
+  const white = std(0xe9e9e4, { roughness: 0.85 });
+  const grey = std(0x8e939a, { roughness: 0.7 });
+  const dark = std(0x4b5058, { roughness: 0.7 });
+  const frame = std(0x2a2e34, { metalness: 0.5, roughness: 0.4 });
+  const darkGlass = new THREE.MeshStandardMaterial({ color: 0x141a24, emissive: 0x1c2a40, emissiveIntensity: 0.6, roughness: 0.12, metalness: 0.3 });
+  const litGlass = new THREE.MeshStandardMaterial({ color: 0xcfdcea, emissive: 0xdde8f5, emissiveIntensity: 0.9, roughness: 0.15 });
+  const Z = FRONT_Z;
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+
+  // A band of windows: dark panes with a few lit offices, thin dark frames between them.
+  const band = (x0, x1, y, h, z, panes) => {
+    const w = (x1 - x0) / panes;
+    for (let i = 0; i < panes; i++) {
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.12, h), rnd() < 0.3 ? litGlass : darkGlass);
+      pane.position.set(x0 + w * (i + 0.5), y, z);
+      g.add(pane);
+    }
+    for (let i = 0; i <= panes; i++) g.add(at(box(0.16, h + 0.2, 0.12, frame, false), x0 + w * i, y, z + 0.02));
+    g.add(at(box(x1 - x0 + 0.2, 0.16, 0.14, frame, false), (x0 + x1) / 2, y + h / 2 + 0.05, z + 0.02));
+    g.add(at(box(x1 - x0 + 0.2, 0.22, 0.3, grey, false), (x0 + x1) / 2, y - h / 2 - 0.1, z + 0.12));
+  };
+
+  // A wing: white box, a grey line between the floors, a dark top edge and two rows of window bands.
+  const wing = (x0, x1, groups) => {
+    const w = x1 - x0;
+    g.add(at(box(w, FACADE_H, 1.2, white), (x0 + x1) / 2, FACADE_H / 2, Z - 0.6));
+    g.add(at(box(w + 0.1, 0.9, 0.2, grey, false), (x0 + x1) / 2, 8.2, Z + 0.1));
+    g.add(at(box(w + 0.2, 0.35, 1.5, std(0xd2d3cf)), (x0 + x1) / 2, FACADE_H + 0.15, Z - 0.6));
+    const span = w / groups.length;
+    groups.forEach((panes, i) => {
+      if (!panes) return;
+      const a = x0 + span * i + 1.4;
+      const b = x0 + span * (i + 1) - 1.4;
+      band(a, b, 4.1, 4.2, Z + 0.01, panes);
+      band(a, b, 12.6, 4.2, Z + 0.01, panes);
+    });
+  };
+  wing(-1, 49, [4, 4, 5]);
+  wing(65, 88, [4, 3, 4]);
+  // The dark grey tower at the left end.
+  g.add(at(box(3.2, FACADE_H + 2, 2.2, dark), -2.2, (FACADE_H + 2) / 2, Z - 0.9));
+
+  // The glass lobby between the wings, set back, lit from inside, with a flat canopy over the doors.
+  const lx0 = 49;
+  const lx1 = 65;
+  const lz = Z - 2.5;
+  g.add(at(box(lx1 - lx0, FACADE_H - 0.5, 0.5, dark), (lx0 + lx1) / 2, (FACADE_H - 0.5) / 2, lz - 3));
+  for (let y = 0; y < 2; y++) {
+    const panes = 8;
+    const w = (lx1 - lx0) / panes;
+    for (let i = 0; i < panes; i++) {
+      const pane = new THREE.Mesh(new THREE.PlaneGeometry(w - 0.1, 7.6), y === 0 || rnd() < 0.5 ? litGlass : darkGlass);
+      pane.position.set(lx0 + w * (i + 0.5), 4 + y * 8.4, lz);
+      g.add(pane);
+    }
+    for (let i = 0; i <= panes; i++) g.add(at(box(0.14, 8, 0.14, frame, false), lx0 + w * i, 4 + y * 8.4, lz + 0.03));
+  }
+  g.add(at(box(lx1 - lx0, 0.3, 0.2, frame, false), (lx0 + lx1) / 2, 8.1, lz + 0.05));
+  g.add(at(box(lx1 - lx0, 0.3, 0.3, frame, false), (lx0 + lx1) / 2, FACADE_H - 0.6, lz + 0.05));
+  // Canopy, its column and downlights.
+  g.add(at(box(19, 0.45, 5, std(0xcfd1d2)), 60, 7, lz + 2.3));
+  g.add(at(box(1.3, 7, 1.3, std(0xc8c9c6)), 56.5, 3.5, lz + 3.6));
+  const spot = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff4e0, emissiveIntensity: 3 });
+  for (const x of [52, 55, 58, 61, 64, 67]) {
+    const d = new THREE.Mesh(new THREE.CircleGeometry(0.3, 16), spot);
+    d.rotation.x = Math.PI / 2;
+    d.position.set(x, 6.76, lz + 2.3);
+    g.add(d);
+  }
+  const porch = new THREE.PointLight(0xfff1d8, 60, 16, 1.6);
+  porch.position.set(56, 5.5, lz + 3);
+  g.add(porch);
+  // Front doors: a glass pair in a dark frame.
+  g.add(at(box(3.8, 5.2, 0.2, frame), 53.5, 2.6, lz + 0.1));
+  const door = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 4.9), litGlass);
+  door.position.set(53.5, 2.5, lz + 0.22);
+  g.add(door);
+  g.add(at(box(0.08, 4.9, 0.1, frame, false), 53.5, 2.5, lz + 0.26));
+
+  // The studio's name, lit, on the upper right of the left wing.
+  const sign = new THREE.Mesh(new THREE.PlaneGeometry(15, 2.9), new THREE.MeshBasicMaterial({ map: signTexture(signText), transparent: true, toneMapped: false }));
+  sign.position.set(38, 15.3, Z + 0.08);
+  g.add(sign);
+
+  // The ground: a concrete walk and planting strip along the front, then the lot.
+  const lot = new THREE.Mesh(new THREE.PlaneGeometry(120, 52), std(0x2b2c2f, { roughness: 0.92 }));
+  lot.rotation.x = -Math.PI / 2;
+  lot.position.set(43, -0.02, Z + 24);
+  lot.receiveShadow = true;
+  g.add(lot);
+  g.add(at(box(92, 0.3, 4, std(0xa9a69e, { roughness: 0.9 })), 43, 0.15, Z + 2));
+  const gravel = std(0x8a8173, { roughness: 1 });
+  const shrub = std(0x3d5a35, { roughness: 0.9 });
+  g.add(at(box(92, 0.35, 1.6, gravel), 43, 0.18, Z + 0.6));
+  for (let x = -2; x < 88; x += 3.1 + rnd() * 2) {
+    const s = new THREE.Mesh(new THREE.SphereGeometry(0.55 + rnd() * 0.4, 10, 8), shrub);
+    s.scale.y = 0.7;
+    s.position.set(x, 0.55, Z + 0.6);
+    s.castShadow = true;
+    g.add(s);
+  }
+  // Parking bays: white lines and concrete wheel stops, in two rows.
+  const paint = new THREE.MeshStandardMaterial({ color: 0xf2f2ee, emissive: 0x777770, emissiveIntensity: 0.3 });
+  const stopMat = std(0xb8b5ad, { roughness: 0.9 });
+  for (const [z0, z1] of [[Z + 8, Z + 17], [Z + 27, Z + 36]]) {
+    for (let x = 6; x <= 50; x += 4.4) g.add(at(box(0.18, 0.03, z1 - z0, paint, false), x, 0.02, (z0 + z1) / 2));
+    for (let x = 8.2; x < 50; x += 4.4) g.add(at(box(2.2, 0.35, 0.45, stopMat), x, 0.18, z0 + 1));
+  }
+  // A long planted island with a low curb, gravel and grass tufts.
+  g.add(at(box(34, 0.4, 3.2, std(0xbdb9ae)), 71, 0.2, Z + 11));
+  g.add(at(box(33, 0.45, 2.6, gravel), 71, 0.24, Z + 11));
+  for (let x = 56; x < 88; x += 4.5) {
+    const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.8, 10, 8), std(0x4e6b3a, { roughness: 0.9 }));
+    tuft.scale.set(1, 0.8, 1);
+    tuft.position.set(x + rnd(), 0.8, Z + 11 + (rnd() - 0.5));
+    g.add(tuft);
+  }
+  for (let x = 56; x < 88; x += 4.4) g.add(at(box(0.18, 0.03, 8, paint, false), x, 0.02, Z + 17));
+
+  // Two palms by the lobby, a flagpole in the island, and the tall lot lights.
+  g.add(palm(57.5, Z + 4.5, 27, 1.2));
+  g.add(palm(64.5, Z + 6.5, 22, -0.8));
+  const pole = at(new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.16, 29, 8), std(0xe8e8e8, { metalness: 0.6, roughness: 0.3 })), 70, 14.5, Z + 11);
+  pole.castShadow = true;
+  g.add(pole);
+  g.add(at(new THREE.Mesh(new THREE.SphereGeometry(0.25, 10, 8), std(0xd9c36a, { metalness: 0.8, roughness: 0.3 })), 70, 29.1, Z + 11));
+  const flag = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.5, 8, 1), new THREE.MeshStandardMaterial({ map: flagTexture(), side: THREE.DoubleSide, roughness: 0.8 }));
+  const pos = flag.geometry.attributes.position;
+  for (let i = 0; i < pos.count; i++) pos.setZ(i, Math.sin((pos.getX(i) + 2.3) * 1.6) * 0.25 * ((pos.getX(i) + 2.3) / 4.6));
+  flag.geometry.computeVertexNormals();
+  flag.position.set(70 + 2.4, 27, Z + 11);
+  g.add(flag);
+  g.add(lightPole(84, Z + 12, 24, 2));
+  g.add(lightPole(30, Z + 22, 24, 2));
+  g.add(lightPole(-6, Z + 10, 22, 1));
+  // A parked car at the left edge.
+  const car = new THREE.Group();
+  const body = std(0xe9eaec, { metalness: 0.5, roughness: 0.3 });
+  car.add(at(box(4.2, 1.2, 9.4, body), 0, 1.1, 0));
+  car.add(at(box(3.8, 1.1, 5, std(0x1a1d22, { roughness: 0.2, metalness: 0.4 })), 0, 2.2, -0.4));
+  for (const [dx, dz] of [[-2.05, -3], [2.05, -3], [-2.05, 3], [2.05, 3]])
+    car.add(at(new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 0.5, 14).rotateZ(Math.PI / 2), std(0x15171a)), dx, 0.8, dz));
+  car.position.set(1.5, 0, Z + 12.5);
+  g.add(car);
+  return g;
+}
+
 /** The ground-floor and upper-floor sections. side: which way the section opens ("front" = +z, "back" = -z). */
 export function plan(L) {
   const T = Object.fromEntries(L.TEAMS.map((t) => [t.id, t]));
@@ -235,23 +497,23 @@ function soonRoom(scene, M, r) {
   }
 }
 
-export function buildFactory2(L, { time = 0.3 } = {}) {
+export function buildFactory2(L, { time = 0.3, signText = "AttentionOS" } = {}) {
   const scene = new THREE.Group();
   const robots = {};
   const signs = {};
   const zones = {};
   const cards = [];
   const M = {
-    floor: new THREE.MeshPhysicalMaterial({ color: 0x9aa39f, roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 }),
+    floor: new THREE.MeshPhysicalMaterial({ color: 0xb4b7b9, roughness: 0.35, clearcoat: 0.5, clearcoatRoughness: 0.3 }),
     slab: std(0x5a5f66),
-    wall: std(0xd9dde2),
-    band: std(0x2f6db5, { roughness: 0.6 }),
+    wall: std(0xe9e9e4, { roughness: 0.85 }),
+    band: std(0x8e939a, { roughness: 0.7 }),
     steel: std(0x8a94a0, { metalness: 0.7, roughness: 0.35 }),
-    beam: std(0x3f6fa8, { metalness: 0.4, roughness: 0.45 }),
-    led: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xffffff, emissiveIntensity: 3 }),
+    beam: std(0xbfc3c8, { metalness: 0.2, roughness: 0.6 }),
+    led: new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff6e8, emissiveIntensity: 2.2, side: THREE.DoubleSide }),
     hazard: std(0xf5c518, { roughness: 0.45 }),
     glassWin: new THREE.MeshStandardMaterial({ color: 0xcfe6ff, emissive: 0xbfdcff, emissiveIntensity: 1.1, roughness: 0.1 }),
-    mullion: std(0x6d7580, { metalness: 0.6, roughness: 0.4 }),
+    mullion: std(0x2a2e34, { metalness: 0.5, roughness: 0.4 }),
     glass: new THREE.MeshPhysicalMaterial({ color: 0xdff1ff, roughness: 0.05, transmission: 0.85, thickness: 0.1, transparent: true, opacity: 0.32 }),
     frame: std(0x9aa3ad, { metalness: 0.7, roughness: 0.3 }),
     deck: std(0xcfd3d8, { roughness: 0.6 }),
@@ -264,61 +526,51 @@ export function buildFactory2(L, { time = 0.3 } = {}) {
     leg: std(0x6a707c, { metalness: 0.6, roughness: 0.4 }),
   };
 
-  // Building shell: floor, slab, two tall walls with a blue base band and windows, steel frame and roof trusses.
+  // Building shell: floor, slab and two white office walls, open at the front and top so every room shows.
   scene.add(at(box(BW, 0.6, BD, M.slab), BW / 2, -0.3, BD / 2));
   const floor = new THREE.Mesh(new THREE.PlaneGeometry(BW, BD), M.floor);
   floor.rotation.x = -Math.PI / 2;
   floor.position.set(BW / 2, 0.001, BD / 2);
   floor.receiveShadow = true;
   scene.add(floor);
-  const grid = [];
-  for (let x = 4; x < BW; x += 4) grid.push(x, 0.01, 0, x, 0.01, BD);
-  for (let z = 4; z < BD; z += 4) grid.push(0, 0.01, z, BW, 0.01, z);
-  const gg = new THREE.BufferGeometry();
-  gg.setAttribute("position", new THREE.Float32BufferAttribute(grid, 3));
-  scene.add(new THREE.LineSegments(gg, new THREE.LineBasicMaterial({ color: 0x8a938f })));
   scene.add(at(box(BW, ROOF, 0.3, M.wall), BW / 2, ROOF / 2, -0.15));
   scene.add(at(box(0.3, ROOF, BD, M.wall), -0.15, ROOF / 2, BD / 2));
-  scene.add(at(box(BW, 1.6, 0.05, M.band), BW / 2, 0.8, 0.03));
-  scene.add(at(box(0.05, 1.6, BD, M.band), 0.03, 0.8, BD / 2));
-  const windowAt = (c, w, onLeft) => {
+  scene.add(at(box(BW, 0.4, 0.05, M.band), BW / 2, 0.2, 0.03));
+  scene.add(at(box(0.05, 0.4, BD, M.band), 0.03, 0.2, BD / 2));
+  // Office walls like the front of the building: white, a grey line between the two floors, a light top edge and
+  // long bands of dark windows with thin frames, a few offices lit.
+  let wseed = 11;
+  const wrnd = () => ((wseed = (wseed * 9301 + 49297) % 233280) / 233280);
+  const paneDark = new THREE.MeshStandardMaterial({ color: 0x1a2130, emissive: 0x22324c, emissiveIntensity: 0.55, roughness: 0.12, metalness: 0.3 });
+  const paneLit = new THREE.MeshStandardMaterial({ color: 0xcfdcea, emissive: 0xdde8f5, emissiveIntensity: 0.8, roughness: 0.15 });
+  const ribbon = (a, b, y, onLeft) => {
+    const panes = Math.max(2, Math.round((b - a) / 2.6));
+    const w = (b - a) / panes;
     const g = new THREE.Group();
-    g.add(new THREE.Mesh(new THREE.PlaneGeometry(w, 4.4), M.glassWin));
-    const cols = Math.round(w / 1.1);
-    for (let i = 1; i < cols; i++) g.add(at(box(0.08, 4.4, 0.08, M.mullion, false), -w / 2 + (i * w) / cols, 0, 0.03));
-    for (let j = 1; j < 4; j++) g.add(at(box(w, 0.08, 0.08, M.mullion, false), 0, -2.2 + j * 1.1, 0.03));
+    for (let i = 0; i < panes; i++) g.add(at(new THREE.Mesh(new THREE.PlaneGeometry(w - 0.1, 3.8), wrnd() < 0.3 ? paneLit : paneDark), a + w * (i + 0.5), y, 0.02));
+    for (let i = 0; i <= panes; i++) g.add(at(box(0.14, 4, 0.1, M.mullion, false), a + w * i, y, 0.05));
+    g.add(at(box(b - a + 0.2, 0.14, 0.1, M.mullion, false), (a + b) / 2, y + 1.95, 0.05));
+    g.add(at(box(b - a + 0.2, 0.2, 0.28, M.band, false), (a + b) / 2, y - 2.05, 0.12));
     if (onLeft) {
       g.rotation.y = Math.PI / 2;
-      g.position.set(0.01, 13.2, c);
-    } else g.position.set(c, 13.2, 0.01);
+      g.scale.x = -1;
+    }
     scene.add(g);
   };
-  for (let x = 4.5; x < BW - 3; x += 6) windowAt(x, 5.2, false);
-  for (let z = 4.5; z < BD - 3; z += 6) windowAt(z, 5.2, true);
-  for (let x = 0.3; x <= BW; x += 11) {
-    const xx = Math.min(BW - 0.3, x);
-    scene.add(at(box(0.5, ROOF, 0.5, M.beam), xx, ROOF / 2, 0.3));
-    scene.add(at(box(0.35, 0.6, BD, M.beam), xx, ROOF, BD / 2));
-    scene.add(at(box(0.22, 0.18, BD, M.steel), xx, ROOF - 1.5, BD / 2));
-    for (let z = 0; z < BD; z += 2.2) {
-      const web = at(box(0.07, 1.3, 0.07, M.steel, false), xx, ROOF - 0.8, z + 1.1);
-      web.rotation.x = (Math.floor(z / 2.2) % 2 ? 1 : -1) * 0.6;
-      scene.add(web);
-    }
-  }
-  for (let x = 5.5; x < BW; x += 11) {
-    for (let z = 16; z < BD - 2; z += 8) {
-      scene.add(at(box(3.4, 0.14, 1.05, M.steel), x, ROOF - 2.1, z));
-      scene.add(at(box(3.2, 0.12, 0.9, M.led, false), x, ROOF - 2.2, z));
-    }
-  }
-  // Safety line round the floor.
-  for (const [ax, az, bx, bz] of [[0.6, 0.6, BW - 0.6, 0.6], [BW - 0.6, 0.6, BW - 0.6, BD - 0.6], [BW - 0.6, BD - 0.6, 0.6, BD - 0.6], [0.6, BD - 0.6, 0.6, 0.6]]) {
-    const len = Math.hypot(bx - ax, bz - az);
-    for (let d = 0; d < len; d += 1.2) {
-      const dash = at(box(0.7, 0.02, 0.12, M.hazard, false), ax + ((bx - ax) * d) / len, 0.02, az + ((bz - az) * d) / len);
-      dash.rotation.y = -Math.atan2(bz - az, bx - ax);
-      scene.add(dash);
+  for (let x = 2; x < BW - 8; x += 13) for (const y of [3.9, 12.5]) ribbon(x, x + 11, y, false);
+  for (let z = 14; z < BD - 8; z += 13) for (const y of [3.9, 12.5]) ribbon(z, z + 11, y, true);
+  scene.add(at(box(BW, 0.9, 0.12, M.band, false), BW / 2, UP + 0.2, 0.08));
+  scene.add(at(box(0.12, 0.9, BD, M.band, false), 0.08, UP + 0.2, BD / 2));
+  scene.add(at(box(BW + 0.4, 0.35, 0.6, std(0xd2d3cf)), BW / 2, ROOF + 0.15, -0.15));
+  scene.add(at(box(0.6, 0.35, BD + 0.4, std(0xd2d3cf)), -0.15, ROOF + 0.15, BD / 2));
+  // Soft round ceiling lights hung over the open floor.
+  for (let x = 8; x < BW; x += 12) {
+    for (let z = 18; z < BD - 2; z += 10) {
+      const pan = new THREE.Mesh(new THREE.CircleGeometry(0.9, 20), M.led);
+      pan.rotation.x = Math.PI / 2;
+      pan.position.set(x, ROOF - 3, z);
+      scene.add(pan);
+      scene.add(at(box(0.04, 3, 0.04, M.steel, false), x, ROOF - 1.5, z));
     }
   }
 
@@ -598,6 +850,9 @@ export function buildFactory2(L, { time = 0.3 } = {}) {
 
   // The office annex.
   buildAnnex(scene, M);
+  // The outside: the front of the building and its parking lot, shown only in the outside view.
+  const campus = buildCampus(M, signText);
+  scene.add(campus);
 
   // Work lights over every section.
   for (const s of plan(L)) {
@@ -605,5 +860,5 @@ export function buildFactory2(L, { time = 0.3 } = {}) {
     lamp.position.set((s.x0 + s.x1) / 2, s.y + 6.5, (s.z0 + s.z1) / 2);
     scene.add(lamp);
   }
-  return { scene, robots, signs, zones, cards, core, ring, beltLength: total, along, BZ };
+  return { scene, robots, signs, zones, cards, core, ring, beltLength: total, along, BZ, campus };
 }

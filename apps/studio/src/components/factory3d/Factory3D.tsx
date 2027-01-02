@@ -15,7 +15,7 @@ import type { Flight } from "../worker-room/types";
 // The 3D model and building are plain JavaScript modules (shared with the picture renderer in scripts/).
 import * as ANIM from "./anim.js";
 import { applyPose, buildRobot, materials } from "./robot.js";
-import { ANNEX, BD, BW, buildFactory2, MEZZ_D, plan, UP_Y } from "./scene.js";
+import { ANNEX, BD, BW, buildFactory2, FRONT_Z, MEZZ_D, plan, UP_Y } from "./scene.js";
 
 type V3 = THREE.Vector3;
 interface Handle {
@@ -145,7 +145,9 @@ function framing(stop: StopId): { at: V3; size: number } {
   return { at: new THREE.Vector3(ANNEX.x1 / 2 + 1, 5, BD / 2), size: 33 };
 }
 
-export function Factory3D({ room, stop, onFail }: { room: LiveRoom; stop: StopId; onFail: () => void }) {
+export function Factory3D({ room, stop, onFail, outside = false, name }: { room: LiveRoom; stop: StopId; onFail: () => void; outside?: boolean; name?: string }) {
+  const outsideRef = useRef(outside);
+  outsideRef.current = outside;
   const box = useRef<HTMLDivElement>(null);
   const roomRef = useRef(room);
   const stopRef = useRef(stop);
@@ -175,7 +177,10 @@ export function Factory3D({ room, stop, onFail }: { room: LiveRoom; stop: StopId
     const pmrem = new THREE.PMREMGenerator(renderer);
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environmentIntensity = 0.8;
-    scene.add(new THREE.HemisphereLight(0xf2f6ff, 0x6a706c, 1.3));
+    const hemi = new THREE.HemisphereLight(0xf2f6ff, 0x6a706c, 1.3);
+    scene.add(hemi);
+    const dayBg = new THREE.Color(0x1b1e24);
+    const nightBg = new THREE.Color(0x05070d);
     const sun = new THREE.DirectionalLight(0xffffff, 2.6);
     sun.position.set(ANNEX.x1 / 2 + 8, 60, BD / 2 + 14);
     sun.target.position.set(ANNEX.x1 / 2, 0, BD / 2);
@@ -187,7 +192,7 @@ export function Factory3D({ room, stop, onFail }: { room: LiveRoom; stop: StopId
     scene.add(sun, sun.target);
 
     const L = { TEAMS, NAMES: ROBOT_NAME };
-    const built = buildFactory2(L, { time: 0 });
+    const built = buildFactory2(L, { time: 0, signText: name?.trim() || "AttentionOS" });
     scene.add(built.scene);
     const robots = built.robots as unknown as Record<string, Handle>;
     const signs = built.signs as unknown as Record<string, THREE.Mesh<THREE.PlaneGeometry, THREE.MeshStandardMaterial> | undefined>;
@@ -228,7 +233,14 @@ export function Factory3D({ room, stop, onFail }: { room: LiveRoom; stop: StopId
     fit();
 
     const el30 = Math.PI / 6;
-    const dirToCam = new THREE.Vector3(Math.cos(el30) / Math.SQRT2, Math.sin(el30), Math.cos(el30) / Math.SQRT2);
+    const insideDir = new THREE.Vector3(Math.cos(el30) / Math.SQRT2, Math.sin(el30), Math.cos(el30) / Math.SQRT2);
+    // Outside: standing in the parking lot, a little to the right, looking up at the front at night.
+    const el12 = (12 * Math.PI) / 180;
+    const az = (14 * Math.PI) / 180;
+    const outsideDir = new THREE.Vector3(Math.cos(el12) * Math.sin(az), Math.sin(el12), Math.cos(el12) * Math.cos(az));
+    const dirToCam = insideDir.clone();
+    const campus = built.campus as THREE.Group;
+    let shownOutside = false;
     let raf = 0;
     const t0 = performance.now();
 
@@ -237,7 +249,17 @@ export function Factory3D({ room, stop, onFail }: { room: LiveRoom; stop: StopId
       const live = roomRef.current;
 
       // Camera: ease toward the tour stop.
-      const want = framing(stopRef.current);
+      const out = outsideRef.current;
+      if (out !== shownOutside) {
+        shownOutside = out;
+        campus.visible = out;
+        scene.background = out ? nightBg : dayBg;
+        hemi.intensity = out ? 0.35 : 1.3;
+        sun.intensity = out ? 0.35 : 2.6;
+        scene.environmentIntensity = out ? 0.25 : 0.8;
+      }
+      dirToCam.lerp(out ? outsideDir : insideDir, 0.06).normalize();
+      const want = out ? { at: new THREE.Vector3(42, 12, FRONT_Z), size: 27 } : framing(stopRef.current);
       camAt.lerp(want.at, 0.06);
       const nextSize = camSize + (want.size - camSize) * 0.06;
       if (Math.abs(nextSize - camSize) > 0.001) {

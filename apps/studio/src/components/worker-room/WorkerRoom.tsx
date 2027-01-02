@@ -75,6 +75,7 @@ export function WorkerRoom({ feed, full, hold: startHeld = false, framed = false
   const still = useShowcaseReduced();
   const room = useLiveRoom(still);
   const [view, setView] = useRoomView();
+  const [outside, setOutside] = useState(false);
   const tour = useTour(startHeld, still);
   const box = useRef<HTMLDivElement>(null);
   const size = useSize(box);
@@ -157,7 +158,7 @@ export function WorkerRoom({ feed, full, hold: startHeld = false, framed = false
   return (
     <div className={`wr${still ? " is-still" : ""}${framed ? " is-framed" : ""}`} onKeyDown={onKey} tabIndex={0} aria-label="Worker room. Arrow keys move the camera, H holds the wide shot.">
       <div className="wr-room" ref={box}>
-        {view === "3d" ? <Factory3D room={room} stop={stop.id} onFail={() => setView("flat")} /> : null}
+        {view === "3d" ? <Factory3D room={room} stop={stop.id} onFail={() => setView("flat")} outside={outside} name={name} /> : null}
         <div
           className="wr-stage"
           style={{
@@ -197,6 +198,11 @@ export function WorkerRoom({ feed, full, hold: startHeld = false, framed = false
           <span>{name || "Your studio"}</span>
         </div>
         <div className="wr-top-right">
+          {view === "3d" ? (
+            <button type="button" className="wr-hold wr-view" aria-pressed={outside} onClick={() => setOutside(!outside)}>
+              {outside ? "Go inside" : "Outside"}
+            </button>
+          ) : null}
           <button type="button" className="wr-hold wr-view" aria-pressed={view === "3d"} onClick={() => setView(view === "3d" ? "flat" : "3d")}>
             {view === "3d" ? "Flat view" : "3D factory"}
           </button>
